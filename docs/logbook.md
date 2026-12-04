@@ -261,3 +261,77 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 **Prossimo passo**
 - Mandare l'aggiornamento alla prof e chiedere la call; parlare con il collega
 
+---
+
+## 24 novembre — Punto della situazione e indice della tesi
+
+**Fatto**
+- Commit «MLP con nuove features» (23 novembre, 12:53) verificato su GitHub: i passi 1–5 sono tutti online
+- Valutato se fare la rete profonda: probabilmente non migliora niente (pochi dati, la MLP non batte RF, la CNN 1D del collega fa 0,90). Da decidere con la prof
+- Letta la tesi di Torino indicata dalla prof come riferimento per la struttura (Calza-Metre, 2024/25: feature a mano contro CNN 1D, 4 dataset)
+- Scritto `materiale_tesi.md`: indice per capitoli (Introduzione → Stato dell'arte → Materiali e metodi → Risultati e discussione → Conclusioni), con le fonti di ogni sezione
+- Simulata l'impaginazione: prima 40 pagine (troppo stretta), poi **45 pagine in tutto**: frontespizio, abstract e indice, capitoli di 5 · 6 · 11 · 15 · 2 pagine, bibliografia, ringraziamenti. 15 figure, 10 tabelle, circa 27 pagine di testo
+- Preparato il messaggio per il collega: MLP finita, call con la prof la settimana prossima, come gestire i due lavori
+
+**Scoperto**
+- La tesi dell'Insubria indicata come riferimento non si trova: in `Desktop\TIROCINIO` c'è solo l'articolo «Automatic stress detection in car drivers» (Siam et al. 2023), che non è una tesi
+- `DATE LAUREA.txt`: 16 febbraio e 23 marzo
+
+**Da chiedere alla prof**
+- Se vanno bene 45 pagine in tutto; lingua della tesi; modello di frontespizio; rete profonda sì o no; divisione con il collega
+
+**Prossimo passo**
+- Sentire il collega; mandare l'aggiornamento del 23 novembre alla prof e chiedere la call per la settimana del 30 novembre
+
+---
+
+## 30 novembre — Call con la prof
+
+**Indicazioni**
+- Normalizzare ogni persona sulla sua baseline iniziale, non su tutta la sessione
+- Ablation per sensore: senza accelerometro, senza battito, senza sudore, senza temperatura
+- Il nostro problema si chiama shortcut learning
+- Nel grafico della loss la riga rossa dev'essere la validation
+- Una piccola CNN sui segnali grezzi (in PyTorch)
+
+---
+
+## 2 dicembre — Normalizzazione sulla baseline: prime prove
+
+**Fatto**
+- Provate quattro normalizzazioni sul riposo iniziale. I primi 5 minuti fanno da riferimento, gli ultimi 5 restano come classe riposo (957 righe)
+- Scelta: (valore − media del riposo) ÷ deviazione standard del riposo, con un minimo (decisione 44)
+- Nuovi termini per la tesi: «segnali corporei» e «segnali di movimento» (decisione 45)
+
+**Risultati (Random Forest, 5 semi, stesse 957 righe)**
+- Senza movimento: sessione 0,71 → 0,76 → 0,80; baseline 0,67 → 0,70 → 0,74
+- Mentale contro fisico: sessione 0,72 → 0,78; baseline 0,65 → 0,73
+- Tutte le feature degli autori: 0,93 → 0,86
+
+**Capito**
+- La normalizzazione sulla sessione era ottimista di circa 5 punti; il contributo delle feature nuove resta
+
+**Prossimo passo**
+- Scrivere la normalizzazione nei notebook 03 e 04; messaggio alla prof
+
+---
+
+## 3–4 dicembre — Pause come riposo
+
+**Fatto**
+- La prof ha confermato la separazione dei primi 5 minuti e la stessa normalizzazione per tutte le finestre (sempre 3 classi); ha suggerito di usare anche le pause fra i compiti come riposo
+- Provato: pause intere e seconda metà delle pause, accanto alla versione senza pause, con le due normalizzazioni (sessione e baseline)
+- La prof ha chiesto di riportare tutti e tre gli esperimenti nella tesi, con una tabella di confronto
+
+**Risultati (baseline, senza movimento)**
+- Senza pause 0,74 (stress mentale 65%) · pause intere 0,70 (41%) · seconda metà 0,70 (50%)
+
+**Capito**
+- Le pause subito dopo un compito non sono un vero riposo: il corpo è ancora attivato e somiglia al calcolo
+
+**Deciso**
+- Impostazione principale: seconda metà delle pause (decisione 46)
+
+**Prossimo passo**
+- Portare tabella, normalizzazione e pause nel notebook 03/04; poi ablation per sensore
+

@@ -357,16 +357,36 @@ La stessa MLP del passo 3 (64 e 32 neuroni, senza early stopping), accanto a Ran
 
 ---
 
-## Domande aperte
+## Passo 6 — Normalizzazione sulla baseline e pause come riposo (in corso)
 
-- **normalizzazione per persona**: dichiararla come limite o provare una variante con il solo riposo (calibrazione)?
-- la **rete profonda** sui segnali grezzi: ultimo capitolo, se c'è tempo.
+Indicazioni della call del 30 novembre:
+- ogni persona è normalizzata sul suo **riposo iniziale**, non più su tutta la sessione;
+- il classificatore resta sempre a tre classi.
+
+I primi 5 minuti del riposo fanno da riferimento e vengono tolti dalla tabella; poi ogni valore diventa (valore − media del riposo) ÷ deviazione standard del riposo, con un minimo (decisione 44). Come finestre di riposo si usano gli ultimi 5 minuti del riposo iniziale e la **seconda metà delle pause** fra un compito e l'altro (decisione 46).
+
+Random Forest, 3 classi, media su 5 semi:
+
+| normalizzazione | finestre di riposo | righe | classe più numerosa | con movimento | senza movimento | stress mentale (senza movimento) |
+|---|---|---|---|---|---|---|
+| sessione | solo riposo iniziale | 957 | 0,42 | 0,93 | 0,80 | 77% |
+| sessione | + pause intere | 1.516 | 0,51 | 0,84 | 0,81 | 66% |
+| sessione | + seconda metà delle pause | 1.265 | 0,41 | 0,89 | 0,79 | 67% |
+| baseline | solo riposo iniziale | 957 | 0,42 | 0,86 | 0,74 | 65% |
+| baseline | + pause intere | 1.516 | 0,51 | 0,80 | 0,70 | 41% |
+| **baseline** | **+ seconda metà delle pause** | 1.265 | 0,41 | **0,80** | **0,70** | **50%** |
+
+- La normalizzazione su tutta la sessione era **ottimista**: usava anche le fasi di stress per calcolare il riferimento.
+- Le pause subito dopo un compito **non sono un vero riposo**: il corpo è ancora attivato e somiglia al calcolo. La seconda metà delle pause è un compromesso.
+- Le feature nuove aiutano anche con la baseline: senza movimento, sul solo riposo iniziale, si sale da 0,67 a 0,74.
 
 ## Prossimi passi
 
-- aggiornamento e call con la prof (le domande sopra, più: va bene chiudere così il PPG?);
-- **passo 6**, rete profonda sui segnali grezzi: opzionale, da decidere con la prof;
-- **passo 7**, conclusioni e relazione.
+- portare normalizzazione e pause nei notebook 03 e 04;
+- **ablation per sensore**: senza accelerometro, senza battito, senza sudore, senza temperatura;
+- **curva di loss** della MLP con validation su persone tenute da parte;
+- **piccola CNN** sui segnali grezzi in PyTorch, con e senza movimento;
+- **shortcut learning** come filo conduttore della tesi; poi conclusioni e tesi.
 
 Fine del lavoro sperimentale: 19 dicembre 2026.
 

@@ -14,7 +14,9 @@
 - Analisi delle due persone su cui il modello sbaglia (notebook 02, Parte 4)
 - Aggiornamento e domande per la prof → `docs/guide/03_preparazione_call.pdf`
 - Call del 6 novembre: binario chiuso, si passa al ternario
-- Primo giro del ternario, ablation e MLP (notebook 03)
+- Ternario, ablation e MLP (notebook 03)
+- Feature nuove dai segnali grezzi e MLP sulle feature nuove (notebook 04)
+- Indice della tesi → `materiale_tesi.md` (24 novembre)
 
 ---
 
@@ -39,7 +41,7 @@
 
 **Fatto quando:** una tabella con i risultati di tutti e sei.
 
-## Passo 3 — Classificatore ternario (decisione della prof, 6 novembre)
+## Passo 3 — Classificatore ternario (decisione della prof, 6 novembre) ✅
 **Obiettivo:** riprodurre il ternario degli autori (Tabella 2 del paper arXiv: RF 0,77).
 - classi: riposo = 0, calcolo + discorso = 1, corsa = 2
 - stessa tabella del passo 1, stessa validazione
@@ -47,9 +49,14 @@
 - **ablation per gruppi**: livello A (tutte / solo fisiologia / solo movimento), livello B (togli un gruppo alla volta)
 - notebook `03_ternario.ipynb`
 
-**Fatto (7 novembre, corretto il 16):** 21 persone, 1.170 righe; RF 0,93 ± 0,07, XGB 0,93, MLP 0,93 (senza early stopping, corretta il 22); solo fisiologia 0,74 (cognitivo 0,67, fisico 0,64). Correzioni: `a5e823ad` ultimi 10 minuti del riposo, `ddca342b` assi Y e Z invertiti, pulsanti premuti più volte (`3f27501c`). Permutation importance (Fasi 20–21): contano postura, battito e agitazione. Parte 6: con pause, recupero e preparazione RF scende a 0,81 (paper 0,77), quindi la differenza si spiega probabilmente con le fasi incluse: restiamo sulle 4 fasi principali.
+**Fatto (7 novembre, corretto il 16):**
+- 21 persone, 1.170 righe; RF 0,93 ± 0,07, XGB 0,93, MLP 0,93 (senza early stopping, corretta il 22).
+- Solo fisiologia 0,74 (cognitivo 0,67, fisico 0,64).
+- Correzioni: `a5e823ad` ultimi 10 minuti del riposo, `ddca342b` assi Y e Z invertiti, pulsanti premuti più volte (`3f27501c`).
+- Permutation importance (Fasi 20–21): contano postura, battito e agitazione.
+- Parte 6: con pause, recupero e preparazione RF scende a 0,81 (paper 0,77). La differenza si spiega probabilmente con le fasi incluse, quindi restiamo sulle 4 fasi principali.
 
-## Passo 4 — Feature dai dati grezzi (in corso, notebook 04)
+## Passo 4 — Feature dai dati grezzi (notebook 04) ✅
 **Obiettivo:** il contributo nuovo del tirocinio, valutato sul ternario, sempre con e senza movimento.
 
 Un segnale alla volta, dal più facile:
@@ -62,31 +69,43 @@ Stessi blocchi da 30 s del notebook 03.
 
 **Risultati (18 novembre):** senza movimento 0,75 → 0,80 con la temperatura della pelle → 0,83 con il sudore grezzo; cognitivo contro fisico 0,72 → 0,76 → 0,78.
 
-**Fatto (19 novembre):** tre gruppi nel modello (magnitudine, temperatura, sudore), il quarto (PPG) documentato come limite.
+**Fatto (19 novembre):** tre gruppi nel modello (magnitudine, temperatura, sudore); il quarto (PPG) è documentato come limite.
 
 ## Passo 5 — MLP sul ternario ✅
-- prima sulle 12 feature degli autori (0,93, come Random Forest, senza early stopping), poi con le feature nuove
-- **Fatto (23 novembre):** con le feature nuove, senza movimento, MLP 0,78 contro Random Forest 0,83; con il movimento 0,93 tutte e due. Le feature nuove aiutano soprattutto Random Forest
-- stessa validazione, confronto con i sei classificatori
+- Prima sulle 12 feature degli autori: 0,93, come Random Forest, senza early stopping.
+- Poi con le feature nuove, con la stessa validazione e il confronto con i sei classificatori.
+- **Fatto (23 novembre, su GitHub con il commit «MLP con nuove features»):** senza movimento MLP 0,78 contro Random Forest 0,83; con il movimento degli autori 0,93 tutte e due; con la magnitudine MLP 0,86 contro RF 0,90. Le feature nuove aiutano soprattutto Random Forest.
 
-## Passo 6 — Rete neurale profonda (opzionale)
-- sui segnali grezzi, come ultimo capitolo, solo se c'è tempo
+## Passo 6 — Indicazioni della call del 30 novembre (in corso)
+1. **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe. Prime prove fatte il 2 dicembre (stato_progetto.md, sez. 13).
+2. **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura.
+3. **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation).
+4. **Piccola CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF.
+5. **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi.
 
-## Passo 7 — Conclusioni
-- tabella finale; discussione: quale modello, quali feature, stress o movimento?
-- binario come replica riuscita, ternario come lavoro principale
-- fine lavoro sperimentale 19 dicembre; relazione dopo
+## Passo 7 — Conclusioni e tesi
+- Tabella finale; discussione: quale modello, quali feature, stress o movimento?
+- Binario come replica riuscita, ternario come lavoro principale.
+- Fine del lavoro sperimentale il 19 dicembre, poi la tesi. Sessioni di laurea: 16 febbraio e 23 marzo.
+- Tesi di 45 pagine in tutto (frontespizio, indice, bibliografia e ringraziamenti compresi), sulla struttura della tesi di Torino. Indice e impaginazione in `materiale_tesi.md`.
 
 ## Prossima call con la prof
-Nessuna data fissa: la chiediamo quando ternario, feature nuove e MLP sono pronti (obiettivo fine novembre).
+Da chiedere ora, per la **settimana del 30 novembre**: ternario, feature nuove e MLP sono pronti. Probabilmente sarà una delle ultime call. Prima va sentito il collega. Da mandare: `aggiornamento_tirocinio_23_novembre.docx`.
 
 ## Da confermare con la prof
-- Il passo 3 (tutti / solo fisiologia / solo movimento) va fatto? Sono le altre righe della Tabella 4 del paper, quindi rientrerebbe nella replica
-- Ha senso provare anche un compito **senza corsa** (riposo contro calcolo + discorso)? Nella corsa il movimento rende lo stress ovvio; togliendola si vedrebbe se il modello riconosce lo stress o solo il movimento
+- Il passo 3 (tutti / solo fisiologia / solo movimento) va fatto? Sono le altre righe della Tabella 4 del paper, quindi rientrerebbe nella replica.
+- Ha senso provare anche un compito **senza corsa** (riposo contro calcolo + discorso)? Nella corsa il movimento rende lo stress ovvio; togliendola si vedrebbe se il modello riconosce lo stress o solo il movimento.
 - Normalizzazione per persona: dichiararla come limite o provare una variante con il solo riposo (calibrazione)?
 - `ddca342b` e `a5e823ad`: tenerle o escluderle dalla valutazione?
-- Finestre da 60 s: rifare anche la tabella degli autori a 60 s?
 - Tabella 2 o Tabella 4? (la 2 ha il titolo del binario ma probabilmente i numeri del ternario)
+- Va bene chiudere così il PPG (variabilità del battito documentata ma non usata)?
+- Rete profonda (passo 6): sì o no?
+- Come dividere il lavoro con il collega, visto che i due lavori si sovrappongono molto?
+- Tesi:
+  - vanno bene 45 pagine in tutto, con frontespizio, indice e bibliografia compresi?
+  - lingua (italiano o inglese)?
+  - c'è un modello di frontespizio dell'Insubria?
+- ~~Finestre da 60 s~~: non servono più, perché la variabilità del battito non si usa (decisione 40).
 
 ## Da provare, non urgente
 - standardizzazione del sudore con la mediana invece della media (passo 4)

@@ -103,6 +103,49 @@ Ogni scelta importante: cosa ho deciso e perché.
 
 **43. MLP con le feature nuove** (23 novembre, notebook 04 Parte 8). La stessa MLP del notebook 03 (64 e 32 neuroni, senza early stopping), sulle stesse prove di Random Forest. Senza movimento (media su 5 semi): fisiologia autori 0,74 · + temperatura 0,76 · + sudore **0,78** (Random Forest 0,75 · 0,80 · **0,83**). Cognitivo contro fisico senza riposo: 0,72 → 0,73 (Random Forest 0,72 → 0,78). Con la magnitudine 0,86 (RF 0,90); con il movimento degli autori 0,93 (RF 0,93). Le feature nuove aiutano soprattutto Random Forest: la MLP ne approfitta poco. In alcune prove la MLP arriva a 1.000 iterazioni senza convergere del tutto (`ConvergenceWarning`): l'avviso è silenziato. Nessuna altra configurazione provata (decisione 32).
 
+## Call del 30 novembre
+
+**44. Normalizzazione sulla baseline di ogni persona** (indicazione della prof, 30 novembre; prove del 2 dicembre). Prima ogni persona era normalizzata sulla media e sulla deviazione standard di tutta la sessione, come fanno gli autori. Questo metodo usa anche le fasi di stress della persona di prova e rende il compito più facile: la media cade a metà fra riposo e stress. Ora ogni persona è normalizzata sul suo riposo iniziale:
+- i **primi 5 minuti** del riposo (10 righe) fanno da riferimento e vengono tolti dalla tabella; gli **ultimi 5** restano come classe «riposo». Le righe scendono a 957;
+- formula: (valore − media del riposo) ÷ deviazione standard del riposo. Se la deviazione standard di una persona è più piccola della mediana fra le persone, si usa la mediana: senza questo minimo i segnali quasi fermi a riposo (`temp_sk1`, `stress_skin`) esplodono.
+
+Confronto sulle stesse 957 righe (Random Forest, 5 semi). Senza movimento, autori → + temperatura → + sudore: sessione 0,71 → 0,76 → 0,80; baseline 0,67 → 0,70 → 0,74. Mentale contro fisico: sessione 0,72 → 0,78; baseline 0,65 → 0,73. Con tutte le feature degli autori: 0,93 → 0,86.
+
+Lettura: la normalizzazione sulla sessione era ottimista di circa 5 punti (una forma di shortcut learning), ma il contributo delle feature nuove resta (circa +7 punti). Varianti scartate:
+- solo differenza dal riposo: le feature nuove non aiutano più;
+- differenza ÷ deviazione standard della sessione: usa ancora tutta la sessione;
+- z-score sul riposo senza minimo: i valori esplodono;
+- riposo intero come riferimento e come classe: il riposo da riconoscere è lo stesso usato come riferimento.
+
+**45. «Segnali corporei» e «segnali di movimento»** (2 dicembre). Nella tesi e nei documenti:
+- **segnali corporei** = battito, sudore, temperatura (prima «fisiologia» o «feature fisiologiche»);
+- **segnali di movimento** = accelerometro: le 9 colonne degli autori e la magnitudine.
+
+«Senza movimento» vuol dire con i soli segnali corporei.
+
+**46. Finestre di riposo: la seconda metà delle pause** (prof il 2 e il 4 dicembre; scelta nostra il 4 dicembre). La prof ha confermato:
+- la separazione dei primi 5 minuti;
+- la stessa normalizzazione (z-score sulla baseline, decisione 44) per tutte le finestre;
+- il classificatore sempre a tre classi;
+- la possibilità di usare come riposo anche le pause fra i compiti.
+
+Ha chiesto di riportare nella tesi tutti e tre gli esperimenti, con una tabella di confronto delle strategie. Risultati (Random Forest, 3 classi, 5 semi; «mentale» = stress mentale riconosciuto senza movimento):
+
+| finestre di riposo | righe | classe più numerosa | con movimento (autori) | senza movimento (corporei nuovi) | mentale |
+|---|---|---|---|---|---|
+| solo riposo iniziale (ultimi 5 min) | 957 | 0,42 | 0,86 | 0,74 | 0,65 |
+| + pause intere | 1.516 | 0,51 | 0,80 | 0,70 | 0,41 |
+| **+ seconda metà delle pause** | 1.265 | 0,41 | 0,80 | 0,70 | 0,50 |
+
+Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,89 con movimento e 0,80 / 0,81 / 0,79 senza movimento: con le pause la sessione «si adatta» di più, perché il riferimento contiene anche le pause.
+
+**Scelta: seconda metà delle pause** come impostazione principale per ablation, MLP e CNN. Motivi:
+1. il riposo non è più solo all'inizio della sessione, quindi toglie la scorciatoia «riposo = primi minuti, braccialetto che si scalda» (shortcut learning);
+2. scarta i minuti subito dopo il compito, in cui il corpo è ancora attivato e l'etichetta «riposo» è dubbia (stress mentale 41% → 50%);
+3. più esempi di riposo (518 invece di 210) e classi bilanciate (classe più numerosa 0,41).
+
+Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Script e risultati in `/home/claude/calib` (`griglia.py`, `griglia_normalizzazione_riposo.csv`).
+
 ## Da decidere
 
 - Fase di preparazione del discorso: conta come stress? (per ora esclusa)
@@ -110,7 +153,6 @@ Ogni scelta importante: cosa ho deciso e perché.
 - Passo 3 (confronto fisiologia / movimento): da chiedere alla prof prima di procedere
 - Compito senza corsa (riposo contro calcolo + discorso): da proporre alla prof come domanda
 - `ddca342b` e `a5e823ad`: tenerle o escluderle dalla valutazione (da chiedere alla prof)
-- Normalizzazione per persona: limite dichiarato o variante con il solo riposo (calibrazione)
 - Finestre da 60 s per le feature del battito
 
 ## Note di metodo
