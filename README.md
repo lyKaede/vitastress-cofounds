@@ -370,15 +370,29 @@ Random Forest, 3 classi, media su 5 semi:
 | normalizzazione | finestre di riposo | righe | classe più numerosa | con movimento | senza movimento | stress mentale (senza movimento) |
 |---|---|---|---|---|---|---|
 | sessione | solo riposo iniziale | 957 | 0,42 | 0,93 | 0,80 | 77% |
-| sessione | + pause intere | 1.516 | 0,51 | 0,84 | 0,81 | 66% |
-| sessione | + seconda metà delle pause | 1.265 | 0,41 | 0,89 | 0,79 | 67% |
+| sessione | + pause intere | 1.577 | 0,53 | 0,84 | 0,82 | 65% |
+| sessione | + seconda metà delle pause | 1.270 | 0,41 | 0,88 | 0,79 | 68% |
 | baseline | solo riposo iniziale | 957 | 0,42 | 0,86 | 0,74 | 65% |
-| baseline | + pause intere | 1.516 | 0,51 | 0,80 | 0,70 | 41% |
-| **baseline** | **+ seconda metà delle pause** | 1.265 | 0,41 | **0,80** | **0,70** | **50%** |
+| baseline | + pause intere | 1.577 | 0,53 | 0,79 | 0,71 | 40% |
+| **baseline** | **+ seconda metà delle pause** | 1.270 | 0,41 | **0,79** | **0,70** | **51%** |
 
 - La normalizzazione su tutta la sessione era **ottimista**: usava anche le fasi di stress per calcolare il riferimento.
 - Le pause subito dopo un compito **non sono un vero riposo**: il corpo è ancora attivato e somiglia al calcolo. La seconda metà delle pause è un compromesso.
 - Le feature nuove aiutano anche con la baseline: senza movimento, sul solo riposo iniziale, si sale da 0,67 a 0,74.
+
+Con l'impostazione scelta (baseline + seconda metà delle pause, 1.270 righe, notebook 04 Parte 9), Random Forest, media su 5 semi:
+
+| prova | accuracy | riposo | cognitivo | fisico | cognitivo contro fisico |
+|---|---|---|---|---|---|
+| senza movimento, segnali corporei degli autori | 0,61 | 0,75 | 0,45 | 0,58 | 0,63 |
+| + temperatura della pelle | 0,68 | 0,82 | 0,52 | 0,64 | 0,69 |
+| + sudore grezzo | 0,70 | 0,84 | 0,51 | 0,72 | 0,73 |
+| segnali corporei nuovi + magnitudine | 0,80 | 0,88 | 0,66 | 0,86 | 0,89 |
+| movimento e segnali corporei degli autori | 0,79 | 0,87 | 0,67 | 0,80 | 0,85 |
+
+«Cognitivo contro fisico»: fra le righe di stress che il modello riconosce come stress, quante volte ne indovina il tipo (il classificatore resta a tre classi). Con la stessa impostazione la MLP fa 0,64 senza movimento e 0,76 con il movimento degli autori, sotto Random Forest. Con i sei classificatori sulle feature degli autori (notebook 03 Parte 7): Random Forest 0,79, XGBoost 0,77, LR e LDA 0,75, MLP 0,74, DT 0,71, kNN 0,70.
+
+![Recall per classe con baseline e pause](figures/baseline_recall_classi.png)
 
 ## Prossimi passi
 

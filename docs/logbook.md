@@ -332,6 +332,10 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 **Deciso**
 - Impostazione principale: seconda metà delle pause (decisione 46)
 
+**4 dicembre, pomeriggio — nei notebook**
+- Notebook 03, Parte 7 (Fasi 27–31): pause, normalizzazione sulla baseline, le sei combinazioni, sei classificatori e MLP con l'impostazione scelta. Random Forest 0,79, XGBoost 0,77, LR e LDA 0,75, MLP 0,74 (con la sessione erano 0,93)
+- Notebook 04, Parte 9 (Fasi 23–28): le stesse combinazioni con le feature nuove e le prove principali. Senza movimento 0,61 → 0,68 → 0,70; con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento)
+
 **Prossimo passo**
-- Portare tabella, normalizzazione e pause nel notebook 03/04; poi ablation per sensore
+- Ablation per sensore con l'impostazione scelta
 

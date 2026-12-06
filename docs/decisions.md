@@ -111,11 +111,13 @@ Ogni scelta importante: cosa ho deciso e perché.
 
 Confronto sulle stesse 957 righe (Random Forest, 5 semi). Senza movimento, autori → + temperatura → + sudore: sessione 0,71 → 0,76 → 0,80; baseline 0,67 → 0,70 → 0,74. Mentale contro fisico: sessione 0,72 → 0,78; baseline 0,65 → 0,73. Con tutte le feature degli autori: 0,93 → 0,86.
 
-Lettura: la normalizzazione sulla sessione era ottimista di circa 5 punti (una forma di shortcut learning), ma il contributo delle feature nuove resta (circa +7 punti). Varianti scartate:
+Lettura: la normalizzazione sulla sessione era ottimista di circa 5 punti (data leakage: usa dati della persona di prova, comprese le fasi di stress), ma il contributo delle feature nuove resta (circa +7 punti). Varianti scartate:
 - solo differenza dal riposo: le feature nuove non aiutano più;
 - differenza ÷ deviazione standard della sessione: usa ancora tutta la sessione;
 - z-score sul riposo senza minimo: i valori esplodono;
 - riposo intero come riferimento e come classe: il riposo da riconoscere è lo stesso usato come riferimento.
+
+Rifatto nel notebook 04, **Fase 29** (957 righe, RF, 5 semi). Con movimento (autori) / senza movimento autori → + temperatura → + sudore / cognitivo contro fisico: sessione 0,93 / 0,71 → 0,76 → 0,80 / 0,78; solo differenza 0,88 / 0,70 → 0,69 → 0,70 / 0,71; differenza ÷ std della sessione 0,91 / 0,70 → 0,73 → 0,73 / 0,72; z-score senza minimo 0,79 / 0,66 → 0,71 → 0,72 / 0,70; **z-score con minimo 0,86 / 0,67 → 0,70 → 0,74 / 0,71**. «Cognitivo contro fisico» qui è calcolato dalle previsioni a tre classi.
 
 **45. «Segnali corporei» e «segnali di movimento»** (2 dicembre). Nella tesi e nei documenti:
 - **segnali corporei** = battito, sudore, temperatura (prima «fisiologia» o «feature fisiologiche»);
@@ -134,17 +136,17 @@ Ha chiesto di riportare nella tesi tutti e tre gli esperimenti, con una tabella 
 | finestre di riposo | righe | classe più numerosa | con movimento (autori) | senza movimento (corporei nuovi) | mentale |
 |---|---|---|---|---|---|
 | solo riposo iniziale (ultimi 5 min) | 957 | 0,42 | 0,86 | 0,74 | 0,65 |
-| + pause intere | 1.516 | 0,51 | 0,80 | 0,70 | 0,41 |
-| **+ seconda metà delle pause** | 1.265 | 0,41 | 0,80 | 0,70 | 0,50 |
+| + pause intere | 1.577 | 0,53 | 0,79 | 0,71 | 0,40 |
+| **+ seconda metà delle pause** | 1.270 | 0,41 | 0,79 | 0,70 | 0,51 |
 
-Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,89 con movimento e 0,80 / 0,81 / 0,79 senza movimento: con le pause la sessione «si adatta» di più, perché il riferimento contiene anche le pause.
+Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,88 con movimento e 0,80 / 0,82 / 0,79 senza movimento: con le pause la sessione «si adatta» di più, perché il riferimento contiene anche le pause.
 
 **Scelta: seconda metà delle pause** come impostazione principale per ablation, MLP e CNN. Motivi:
 1. il riposo non è più solo all'inizio della sessione, quindi toglie la scorciatoia «riposo = primi minuti, braccialetto che si scalda» (shortcut learning);
 2. scarta i minuti subito dopo il compito, in cui il corpo è ancora attivato e l'etichetta «riposo» è dubbia (stress mentale 41% → 50%);
 3. più esempi di riposo (518 invece di 210) e classi bilanciate (classe più numerosa 0,41).
 
-Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Script e risultati in `/home/claude/calib` (`griglia.py`, `griglia_normalizzazione_riposo.csv`).
+Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Numeri del notebook 04, Parte 9 (Fasi 23–28; notebook 03, Parte 7 per le feature degli autori e i sei classificatori). Con l'impostazione scelta, senza movimento: 0,61 → 0,68 → 0,70 (cognitivo contro fisico 0,63 → 0,73); con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento).
 
 ## Da decidere
 
