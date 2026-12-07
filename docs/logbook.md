@@ -336,6 +336,37 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 - Notebook 03, Parte 7 (Fasi 27–31): pause, normalizzazione sulla baseline, le sei combinazioni, sei classificatori e MLP con l'impostazione scelta. Random Forest 0,79, XGBoost 0,77, LR e LDA 0,75, MLP 0,74 (con la sessione erano 0,93)
 - Notebook 04, Parte 9 (Fasi 23–28): le stesse combinazioni con le feature nuove e le prove principali. Senza movimento 0,61 → 0,68 → 0,70; con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento)
 
+**4 dicembre, sera — formula della baseline e chiusura**
+- Notebook 04, Fase 29: rifatto il confronto fra le formule della baseline (957 righe, RF, 5 semi). Lo z-score sul riposo con minimo resta la scelta: 0,86 con movimento; senza movimento 0,67 → 0,70 → 0,74. I numeri sono in decisione 44
+- Decisione 44 corretta: la normalizzazione sulla sessione è data leakage, non shortcut learning
+- Copiati sul PC il notebook 04 eseguito e `docs/decisions.md`; recap `punto_situazione_4_dicembre.pdf` in `Desktop\TIROCINIO`; scritti la sezione 0 di `stato_progetto.md` e `prompt_nuova_chat.md`
+
 **Prossimo passo**
 - Ablation per sensore con l'impostazione scelta
 
+---
+
+## 6–7 dicembre — Ablation per sensore
+
+**Fatto**
+- Notebook 03, Parte 8 (Fasi 32–35) e notebook 04, Parte 10 (Fasi 30–33): ablation per sensore con l'impostazione scelta (baseline + seconda metà delle pause, Random Forest, 5 semi). Tolti uno alla volta accelerometro, battito, sudore, temperatura; poi, senza accelerometro, uno dei segnali corporei
+- Controllo del sensore mescolato: lo stesso sensore con i valori mescolati a caso dentro ogni persona, invece che tolto (decisione 47)
+- Controllato il dubbio su `temp_sk1`
+- Notebook eseguiti e copiati sul PC, con i grafici `ablation_sensori_autori.png` e `ablation_sensori_nuove.png`
+
+**Risultati (accuracy; feature degli autori / feature nuove)**
+- Tutte 0,79 / 0,80; senza accelerometro 0,61 / 0,70; senza battito 0,76 / 0,73; senza sudore 0,80 / 0,77; senza temperatura 0,79 / 0,81
+- Senza movimento, sensore mescolato: senza battito 0,45 / 0,58; senza sudore 0,60 / 0,68; senza temperatura 0,58 / 0,66
+- Con le feature nuove, senza battito, lo stress mentale riconosciuto scende da 0,66 a 0,50
+
+**Capito**
+- Conta soprattutto l'accelerometro, poi il battito. Sudore e temperatura servono solo con le feature nuove e senza movimento, per separare stress mentale e sforzo fisico (cognitivo contro fisico 0,73 → 0,68 e 0,66)
+- Con poche colonne Random Forest peggiora da solo: togliere un sensore non basta, serve il controllo con il sensore mescolato
+- `temp_sk1` non sembra calcolata dal battito (correlazione che cambia segno da persona a persona); metà del suo calo apparente veniva dal numero di colonne
+- Rispetto al paper (Tabella 2, RF): tutte 0,79 contro 0,77; soli segnali corporei 0,61 contro 0,66 con le feature degli autori, 0,70 con le nuove. Il paper non ha un'ablation per sensore
+
+**Da fare**
+- Il commit del 5 dicembre era sul PC ma non ancora su GitHub: serve Push origin
+
+**Prossimo passo**
+- Curva di loss della MLP con validation per persone

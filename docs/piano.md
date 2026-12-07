@@ -77,8 +77,8 @@ Stessi blocchi da 30 s del notebook 03.
 - **Fatto (23 novembre, su GitHub con il commit «MLP con nuove features»):** senza movimento MLP 0,78 contro Random Forest 0,83; con il movimento degli autori 0,93 tutte e due; con la magnitudine MLP 0,86 contro RF 0,90. Le feature nuove aiutano soprattutto Random Forest.
 
 ## Passo 6 — Indicazioni della call del 30 novembre (in corso)
-1. **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe. Prime prove fatte il 2 dicembre (stato_progetto.md, sez. 13).
-2. **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura.
+1. ✅ **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe; riposo = seconda metà delle pause. Fatto il 4 dicembre (notebook 03 Parte 7, notebook 04 Parte 9; decisioni 44–46).
+2. ✅ **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura, più un blocco senza accelerometro e il controllo del sensore mescolato. Fatto il 7 dicembre (notebook 03 Parte 8, notebook 04 Parte 10; decisione 47).
 3. **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation).
 4. **Piccola CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF.
 5. **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi.

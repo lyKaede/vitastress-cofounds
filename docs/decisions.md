@@ -117,7 +117,7 @@ Lettura: la normalizzazione sulla sessione era ottimista di circa 5 punti (data 
 - z-score sul riposo senza minimo: i valori esplodono;
 - riposo intero come riferimento e come classe: il riposo da riconoscere è lo stesso usato come riferimento.
 
-Rifatto nel notebook 04, **Fase 29** (957 righe, RF, 5 semi). Con movimento (autori) / senza movimento autori → + temperatura → + sudore / cognitivo contro fisico: sessione 0,93 / 0,71 → 0,76 → 0,80 / 0,78; solo differenza 0,88 / 0,70 → 0,69 → 0,70 / 0,71; differenza ÷ std della sessione 0,91 / 0,70 → 0,73 → 0,73 / 0,72; z-score senza minimo 0,79 / 0,66 → 0,71 → 0,72 / 0,70; **z-score con minimo 0,86 / 0,67 → 0,70 → 0,74 / 0,71**. «Cognitivo contro fisico» qui è calcolato dalle previsioni a tre classi.
+Rifatto nel notebook 04, **Fase 29** (4 dicembre; 957 righe, RF, 5 semi). Con movimento (autori) / senza movimento autori → + temperatura → + sudore / cognitivo contro fisico: sessione 0,93 / 0,71 → 0,76 → 0,80 / 0,78; solo differenza 0,88 / 0,70 → 0,69 → 0,70 / 0,71; differenza ÷ std della sessione 0,91 / 0,70 → 0,73 → 0,73 / 0,72; z-score senza minimo 0,79 / 0,66 → 0,71 → 0,72 / 0,70; **z-score con minimo 0,86 / 0,67 → 0,70 → 0,74 / 0,71**. Qui «cognitivo contro fisico» è calcolato dalle previsioni a tre classi (fra le righe di stress riconosciute come stress, quante hanno il tipo giusto), quindi non coincide con i numeri del 2 dicembre.
 
 **45. «Segnali corporei» e «segnali di movimento»** (2 dicembre). Nella tesi e nei documenti:
 - **segnali corporei** = battito, sudore, temperatura (prima «fisiologia» o «feature fisiologiche»);
@@ -147,6 +147,36 @@ Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,
 3. più esempi di riposo (518 invece di 210) e classi bilanciate (classe più numerosa 0,41).
 
 Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Numeri del notebook 04, Parte 9 (Fasi 23–28; notebook 03, Parte 7 per le feature degli autori e i sei classificatori). Con l'impostazione scelta, senza movimento: 0,61 → 0,68 → 0,70 (cognitivo contro fisico 0,63 → 0,73); con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento).
+
+**47. Ablation per sensore, con il controllo del sensore mescolato** (6–7 dicembre; indicazione della prof del 30 novembre). Con l'impostazione scelta (decisione 46) si toglie un sensore alla volta, come se il braccialetto non lo avesse: accelerometro, battito, sudore, temperatura. Random Forest, media su 5 semi. Le colonne dello stesso sensore escono insieme:
+- feature degli autori (notebook 03, Parte 8, Fasi 32–35): accelerometro = le 9 colonne `acc*`; battito = `bpm`; sudore = `stress_skin`; temperatura = `temp_sk1`;
+- feature nuove (notebook 04, Parte 10, Fasi 30–33): «tutte» = segnali corporei nuovi + magnitudine (decisione 34); accelerometro = magnitudine; sudore = `stress_skin` + le 4 feature da `bioz` (stessi elettrodi); temperatura = le 4 feature della pelle e del flusso di calore.
+
+Oltre alle prove chieste dalla prof («tutte» meno un sensore) c'è un secondo blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei: con il movimento presente un sensore potrebbe sembrare inutile solo perché il movimento lo sostituisce. È un'aggiunta nostra.
+
+**Controllo del sensore mescolato.** Togliere un sensore cambia anche il numero di colonne. Con le feature degli autori, senza movimento, ne restano due, e con così poche colonne Random Forest peggiora per conto suo. Per questo ogni prova è ripetuta con i valori del sensore **mescolati a caso dentro ogni persona**: le colonne restano, l'informazione sparisce (come nella permutation importance, decisione 28). Il calo vero è quello con il sensore mescolato.
+
+Accuracy, sensore tolto / mescolato:
+
+| prova | feature degli autori (1.273 righe) | feature nuove (1.270 righe) |
+|---|---|---|
+| tutte | 0,79 | 0,80 |
+| senza accelerometro | 0,61 / 0,61 | 0,70 / 0,71 |
+| senza battito | 0,76 / 0,76 | 0,73 / 0,73 |
+| senza sudore | 0,80 / 0,80 | 0,77 / 0,77 |
+| senza temperatura | 0,79 / 0,79 | 0,81 / 0,80 |
+| senza movimento, senza battito | 0,44 / 0,45 | 0,58 / 0,58 |
+| senza movimento, senza sudore | 0,58 / 0,60 | 0,66 / 0,68 |
+| senza movimento, senza temperatura | 0,55 / 0,58 | 0,65 / 0,66 |
+
+Lettura:
+1. conta soprattutto l'**accelerometro** (−18 punti con le feature degli autori, −10 con le nuove);
+2. fra i segnali corporei conta soprattutto il **battito**: con la magnitudine, senza battito lo stress mentale riconosciuto scende da 0,66 a 0,50 (la magnitudine non contiene la postura, e a separare il calcolo dal riposo resta il battito);
+3. **sudore e temperatura** servono con le feature nuove e soprattutto senza movimento, per separare stress mentale e sforzo fisico: «cognitivo contro fisico» 0,73 → 0,68 senza sudore e 0,66 senza temperatura (sensore mescolato). Con le feature degli autori valgono 1–3 punti, come nella permutation importance di novembre.
+
+**`temp_sk1`.** Senza movimento, toglierla sembrava costare 6 punti (0,61 → 0,55). Controllato il 6 dicembre: non sembra calcolata dal battito (correlazione con `bpm` dentro ogni persona da −0,61 a +0,47, mediana −0,29; il battito ne spiega il 16% delle variazioni), e metà del calo veniva dal numero di colonne (mescolata 0,58).
+
+Il paper non ha un'ablation per sensore (solo «segnali corporei» e «movimento»): è un contributo nostro. Confronto con la Tabella 2 (Random Forest): tutte le feature degli autori 0,77 nel paper, 0,79 noi; soli segnali corporei 0,66 nel paper, 0,61 noi con le feature degli autori e 0,70 con quelle nuove. Le impostazioni sono diverse (normalizzazione, fasi incluse), quindi il confronto è indicativo.
 
 ## Da decidere
 

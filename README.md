@@ -394,10 +394,35 @@ Con l'impostazione scelta (baseline + seconda metà delle pause, 1.270 righe, no
 
 ![Recall per classe con baseline e pause](figures/baseline_recall_classi.png)
 
+### Ablation per sensore
+
+Indicazione della call del 30 novembre: togliere un **sensore** alla volta, come se il braccialetto non lo avesse. Le colonne dello stesso sensore escono insieme (per esempio il sudore: `stress_skin` e le quattro feature da `bioz`, che vengono dagli stessi elettrodi). Oltre a «tutte meno un sensore» c'è un blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei. Togliere un sensore cambia anche il numero di colonne, e con poche colonne Random Forest peggiora da solo: per questo ogni prova è ripetuta anche con il sensore **mescolato** a caso dentro ogni persona, così le colonne restano e l'informazione sparisce (decisione 47).
+
+Random Forest, impostazione scelta, media su 5 semi. Accuracy con il sensore tolto / mescolato:
+
+| prova | feature degli autori (notebook 03) | feature nuove (notebook 04) |
+|---|---|---|
+| tutte | 0,79 | 0,80 |
+| senza accelerometro | 0,61 / 0,61 | 0,70 / 0,71 |
+| senza battito | 0,76 / 0,76 | 0,73 / 0,73 |
+| senza sudore | 0,80 / 0,80 | 0,77 / 0,77 |
+| senza temperatura | 0,79 / 0,79 | 0,81 / 0,80 |
+| senza movimento, senza battito | 0,44 / 0,45 | 0,58 / 0,58 |
+| senza movimento, senza sudore | 0,58 / 0,60 | 0,66 / 0,68 |
+| senza movimento, senza temperatura | 0,55 / 0,58 | 0,65 / 0,66 |
+
+Nel notebook 04 «tutte» sono i segnali corporei nuovi più la magnitudine.
+
+- Conta soprattutto l'**accelerometro**, poi il **battito**: con la magnitudine, senza battito lo stress mentale riconosciuto scende da 0,66 a 0,50.
+- **Sudore e temperatura** servono con le feature nuove e soprattutto senza movimento: separano lo stress mentale dallo sforzo fisico («cognitivo contro fisico» 0,73 → 0,68 senza sudore e 0,66 senza temperatura). Con le feature degli autori valgono pochi punti.
+- Il paper non ha un'ablation per sensore: si ferma a «segnali corporei» e «movimento».
+
+![Ablation per sensore, feature degli autori](figures/ablation_sensori_autori.png)
+
+![Ablation per sensore, feature nuove](figures/ablation_sensori_nuove.png)
+
 ## Prossimi passi
 
-- portare normalizzazione e pause nei notebook 03 e 04;
-- **ablation per sensore**: senza accelerometro, senza battito, senza sudore, senza temperatura;
 - **curva di loss** della MLP con validation su persone tenute da parte;
 - **piccola CNN** sui segnali grezzi in PyTorch, con e senza movimento;
 - **shortcut learning** come filo conduttore della tesi; poi conclusioni e tesi.
@@ -415,10 +440,12 @@ notebooks/
                                      analisi delle due persone difficili
   03_ternario.ipynb                  classificatore ternario, matrice di confusione,
                                      ablation e permutation importance, MLP,
-                                     differenza con il paper
+                                     differenza con il paper, normalizzazione sulla
+                                     baseline e pause, ablation per sensore
   04_feature_nuove.ipynb             feature dai segnali grezzi (magnitudine, temperatura
                                      della pelle, sudore; qualità del PPG),
-                                     prove con e senza movimento, MLP
+                                     prove con e senza movimento, MLP, baseline e
+                                     pause, ablation per sensore
 docs/
   piano.md                           piano di lavoro
   feature_autori.md                  feature usate dagli autori
