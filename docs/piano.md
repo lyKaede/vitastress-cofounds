@@ -80,8 +80,10 @@ Stessi blocchi da 30 s del notebook 03.
 1. ✅ **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe; riposo = seconda metà delle pause. Fatto il 4 dicembre (notebook 03 Parte 7, notebook 04 Parte 9; decisioni 44–46).
 2. ✅ **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura, più un blocco senza accelerometro e il controllo del sensore mescolato. Fatto il 7 dicembre (notebook 03 Parte 8, notebook 04 Parte 10; decisione 47).
 3. ✅ **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation). Fatto l'8 dicembre (notebook 04 Parte 11; decisione 50): senza movimento 0,68, con la magnitudine 0,77.
-4. ✅ **CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF. Prima versione il 7 dicembre (decisione 48: senza movimento 0,46, con movimento 0,83); seconda versione l'8 dicembre, con finestre da 10 s e la struttura della rete del collega (decisione 49): senza movimento 0,59, con movimento 0,83. Da fare: guida PDF; versione con le pause solo se c'è tempo.
+4. ✅ **CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF. Prima versione il 7 dicembre (decisione 48: senza movimento 0,46, con movimento 0,83); seconda versione l'8 dicembre, con finestre da 10 s e la struttura della rete del collega (decisione 49): senza movimento 0,59, con movimento 0,83. Spiegazione in PDF fatta (`Desktop\TIROCINIO\06_spiegazioni`); versione con le pause solo se c'è tempo.
 5. ✅ **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi. Tabella fatta l'8 dicembre (`docs/shortcut_learning.md`); il testo va nella tesi.
+
+6. ✅ **Misure complete e test statistico** (aggiunta nostra, 8 dicembre): accuracy su finestre e per persona, F1 macro, test di Wilcoxon (notebook 04 Parte 12; decisione 51). Notebook 01 e 02 rieseguiti; il binario resta con il metodo degli autori (decisione 52). **Lavoro sperimentale chiuso.**
 
 ## Passo 7 — Conclusioni e tesi
 - Tabella finale; discussione: quale modello, quali feature, stress o movimento?

@@ -2,12 +2,12 @@
 
 Tirocinio · Interfacce uomo-macchina · Università degli Studi dell'Insubria · 2026
 
-**Stato:** lavoro sperimentale quasi finito (fine il 19 dicembre). Passi 1–5 fatti a novembre; a dicembre le indicazioni della call del 30 novembre: normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi e tabella dello shortcut learning.
+**Stato (8 dicembre):** lavoro sperimentale chiuso; ora la tesi. Passi 1–5 fatti a novembre; a dicembre le indicazioni della call del 30 novembre: normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi e tabella dello shortcut learning; infine misure complete (F1 macro, media per persona) e test statistico persona per persona. Tutti i notebook sono eseguiti, con gli output.
 
 > **In breve**
 > - Il classificatore binario degli autori è **replicato**: Random Forest **0,93** contro l'**0,89** del paper. Anche il ternario (riposo / stress mentale / sforzo fisico) torna: **0,93**, sopra lo 0,77 del paper per via dei momenti inclusi nella tabella.
 > - Una parte del risultato viene da **scorciatoie** (shortcut learning): il movimento, la postura del polso, il riposo sempre all'inizio. Con una valutazione più onesta (normalizzazione sulla baseline, pause come riposo) Random Forest scende a **0,79**.
-> - **Senza movimento** il braccialetto riconosce bene il riposo, ma lo stress mentale circa **una volta su due**. Le feature nuove dai segnali grezzi (temperatura della pelle, sudore) portano i soli segnali corporei da **0,61** a **0,70**.
+> - **Senza movimento** il braccialetto riconosce bene il riposo, ma lo stress mentale circa **una volta su due**. Le feature nuove dai segnali grezzi (temperatura della pelle, sudore) portano i soli segnali corporei da **0,61** a **0,70**: migliorano 17 persone su 21 (test di Wilcoxon, p = 0,003).
 > - L'**ablation per sensore** dice che conta soprattutto l'accelerometro, poi il battito; sudore e temperatura servono senza movimento, per separare lo stress mentale dallo sforzo fisico.
 > - Un modello più complesso non aiuta: la **MLP** e la **CNN** sui segnali grezzi non battono Random Forest. Conta cosa si misura, non il modello.
 
@@ -95,6 +95,8 @@ Sei classificatori, gli stessi del paper, con parametri standard. Validazione le
 
 ![Accuracy noi contro paper](figures/accuracy_noi_vs_paper.png)
 
+> **Nota (dicembre).** Il binario è rimasto come replica del paper, con il metodo degli autori: **normalizzazione su tutta la sessione** (il data leakage tolto a dicembre nel ternario, passo 6) e **senza le correzioni** venute dopo (`ddca342b` non corretta, riposo di `a5e823ad` escluso, pulsanti doppi non gestiti). Per questo qui le due persone difficili risultano a 0,62–0,63. È chiuso dalla call del 6 novembre e non è stato rifatto (decisione 52).
+
 La replica riesce: siamo tra 0 e 7 punti sopra il paper, con deviazioni standard simili. La differenza può dipendere dalla pulizia
 dei dati e dagli iperparametri, che il paper non dichiara del tutto. La **F1 macro** (media della F1 delle due classi) conferma
 che il modello non si limita a rispondere «stress»: il modello banale scende a 0,39.
@@ -133,7 +135,7 @@ Errori: 72 su 1.145. Il riposo viene riconosciuto nel 90% dei casi.
 - il **movimento** vale nel complesso **0,61** dell'importanza, e quasi metà (0,29) viene dalle **medie dell'accelerometro**, cioè dalla postura del polso;
 - **sudore e temperatura** quasi non vengono usati (0,04).
 
-Il sospetto è che il modello riconosca in buona parte **che attività si sta facendo**, più che lo stress. L'importanza è un indizio, non una prova: il passo 3 servirebbe a verificarlo.
+Il sospetto è che il modello riconosca in buona parte **che attività si sta facendo**, più che lo stress. L'importanza è un indizio, non una prova: la verifica è nel passo 3 (ablation e permutation importance) e nel passo 6 (ablation per sensore).
 
 <details>
 <summary>Importanza feature per feature</summary>
@@ -165,13 +167,13 @@ posizione che per gli altri corrisponde allo stress, e il modello si fida della 
 
 ![Verifica su ddca342b](figures/verifica_ddca342b.png)
 
-Con tutte le feature il modello non fa meglio di chi risponde sempre «stress». Togliendo la postura migliora, e con la sola
-fisiologia riconosce tutti i riposi: i segnali fisiologici di `ddca342b` sono normali, il problema è solo l'orientamento.
-Una feature come la **magnitudine del movimento** (passo 4), che non dipende da come è girato il braccialetto, eviterebbe il problema.
+Con tutte le feature il modello non fa meglio di chi risponde sempre «stress». Togliendo la postura migliora, e con i soli
+segnali corporei riconosce tutti i riposi: battito, sudore e temperatura di `ddca342b` sono normali, il problema è solo l'orientamento.
+Nel ternario la persona è corretta invertendo gli assi Y e Z (passo 3); la **magnitudine del movimento** (passo 4), che non dipende da come è girato il braccialetto, evita il problema senza correzioni.
 
 ### `a5e823ad`: manca il riposo
 
-Il suo riposo dura 82 minuti invece di 10 (probabile errore nelle annotazioni) ed è stato escluso. Senza riposo, la normalizzazione
+Il suo riposo dura 82 minuti invece di 10 (probabile errore nelle annotazioni) e nel binario è stato escluso; dal ternario in poi se ne tengono gli ultimi 10 minuti. Senza riposo, la normalizzazione
 per persona è calcolata solo sulle fasi di stress: circa metà delle righe di stress finisce «sotto la media» e il modello le scambia
 per riposo. Su questa persona rispondere sempre «stress» darebbe 1,00, quindi il suo risultato non è confrontabile con gli altri.
 
@@ -181,13 +183,15 @@ per riposo. Su questa persona rispondere sempre «stress» darebbe 1,00, quindi 
 
 Dopo la call del 6 novembre il binario è chiuso e il lavoro continua sul **ternario**, come nel paper:
 **riposo** (0), **stress cognitivo e sociale** (1: calcolo + discorso), **stress fisico** (2: corsa).
-Stessa tabella e stessa validazione del passo 2, con due correzioni:
+Stessa tabella e stessa validazione del passo 2, con tre correzioni:
 
 - `ddca342b`: la media di accY e accZ cambia segno (braccialetto ruotato di 180° attorno all'asse X);
 - `a5e823ad`: del riposo di 82 minuti si tengono gli ultimi 10, come gli altri partecipanti;
 - pulsanti premuti più volte (una fase ricominciata, come il calcolo di `3f27501c`): si tiene l'ultimo inizio che ha una fine dopo di sé, con la prima fine successiva.
 
 Solo le 4 fasi principali (riposo iniziale, calcolo, discorso, corsa): **21 persone, 1.170 righe** (423 / 405 / 342).
+
+> I numeri dei passi 3, 4 e 5 sono quelli di novembre, con la normalizzazione su tutta la sessione. Con l'impostazione di dicembre (baseline e pause, passo 6) scendono: per esempio Random Forest passa da 0,93 a 0,79.
 Rispondere sempre la classe più numerosa dà **0,36**.
 
 | modello | accuracy (noi) | accuracy (paper, Tab. 2) | F1 macro (noi) |
@@ -238,12 +242,12 @@ Si toglie un **gruppo intero** e non una feature sola, perché feature collegate
 | senza temperatura | 0,93 | 0,96 | 0,93 | 0,90 |
 | senza postura (medie acc) | 0,88 | 0,94 | 0,82 | 0,86 |
 | senza agitazione (std e var acc) | 0,89 | 0,96 | 0,85 | 0,84 |
-| **solo fisiologia** | **0,74** | 0,89 | **0,67** | **0,64** |
+| **solo segnali corporei** | **0,74** | 0,89 | **0,67** | **0,64** |
 | solo movimento | 0,90 | 0,94 | 0,87 | 0,87 |
 
 ![Ablation](figures/ternario_ablation.png)
 
-- **La sola fisiologia riconosce il riposo, ma confonde lo stress mentale con lo sforzo fisico**: battito e sudore salgono in entrambi.
+- **I soli segnali corporei riconoscono il riposo, ma confonde lo stress mentale con lo sforzo fisico**: battito e sudore salgono in entrambi.
 - Per separarli serve il movimento. Per gli autori la corsa è «stress fisico», quindi usarlo è corretto.
 - La **postura** aiuta soprattutto a riconoscere lo stress cognitivo: nel discorso si sta in piedi.
 - Sudore e temperatura, come li calcola il braccialetto, contano poco.
@@ -265,7 +269,7 @@ A differenza dell'importanza interna di Random Forest (MDI), si misura sulla per
 
 - Contano tre gruppi: **postura, battito e agitazione**. Mescolando sudore o temperatura l'accuracy non cambia.
 - La MDI metteva l'agitazione al primo posto: ha 6 colonne collegate fra loro, e la MDI tende a premiarle. Misurata sulla persona esclusa, scende al terzo.
-- Il battito è l'unica feature fisiologica che conta davvero.
+- Il battito è l'unico segnale corporeo che conta davvero.
 
 ### Perché siamo sopra il paper: i momenti che entrano nella tabella
 
@@ -287,15 +291,15 @@ Il paper non dice quali momenti dell'esperimento usa. Noi usiamo solo le 4 fasi 
   ancora alto, proprio come durante il calcolo. Il modello impara che «seduti con il battito alto» può essere riposo, e sbaglia il calcolo.
 - È una pista forte, non una prova: il paper non lo scrive. Restiamo sulle 4 fasi principali, i momenti in cui sappiamo con certezza cosa sta facendo la persona.
 
-**Domanda per i prossimi passi:** con feature fisiologiche più specifiche (variabilità del battito, reazioni di sudore dai segnali grezzi),
+**Domanda per i prossimi passi:** con segnali corporei più specifici (variabilità del battito, reazioni di sudore dai segnali grezzi),
 il braccialetto riesce a distinguere lo stress psicologico **senza il movimento**? Ogni esperimento si fa con e senza accelerometro.
 
 ---
 
 ## Passo 4 — Feature nuove dai segnali grezzi
 
-Stessa tabella del passo 3, con feature calcolate dai segnali grezzi del braccialetto. Ogni prova si fa **con e senza movimento**:
-la domanda è se, **senza il movimento**, la fisiologia riesce a distinguere lo stress mentale dallo sforzo fisico.
+Stessa tabella del passo 3, con feature calcolate dai segnali grezzi del braccialetto (numeri di novembre, normalizzazione sulla sessione; quelli con l'impostazione scelta sono nel passo 6). Ogni prova si fa **con e senza movimento**:
+la domanda è se, **senza il movimento**, i segnali corporei riescono a distinguere lo stress mentale dallo sforzo fisico.
 
 **Tre gruppi nel modello (10 colonne), uno documentato:**
 
@@ -308,11 +312,11 @@ la domanda è se, **senza il movimento**, la fisiologia riesce a distinguere lo 
 
 | prova (Random Forest, 1.167 righe) | accuracy | riposo | cognitivo | fisico |
 |---|---|---|---|---|
-| senza movimento, fisiologia degli autori | 0,75 | 0,90 | 0,69 | 0,64 |
+| senza movimento, segnali corporei degli autori | 0,75 | 0,90 | 0,69 | 0,64 |
 | senza movimento, + temperatura della pelle | 0,80 | 0,95 | 0,70 | 0,75 |
 | **senza movimento, + temperatura + sudore grezzo** | **0,84** | 0,98 | **0,76** | **0,76** |
-| fisiologia nuova + magnitudine | 0,90 | 0,98 | 0,86 | 0,86 |
-| fisiologia + movimento degli autori (passo 3) | 0,93 | 0,97 | 0,92 | 0,89 |
+| segnali corporei nuovi + magnitudine | 0,90 | 0,98 | 0,86 | 0,86 |
+| segnali corporei + movimento degli autori (passo 3) | 0,93 | 0,97 | 0,92 | 0,89 |
 
 ![Recall per classe con le feature nuove](figures/feature_nuove_recall.png)
 
@@ -347,12 +351,12 @@ La stessa MLP del passo 3 (64 e 32 neuroni, senza early stopping), accanto a Ran
 
 | prova | MLP | Random Forest |
 |---|---|---|
-| senza movimento, fisiologia degli autori | 0,74 | 0,75 |
+| senza movimento, segnali corporei degli autori | 0,74 | 0,75 |
 | senza movimento, + temperatura della pelle | 0,76 | 0,80 |
 | **senza movimento, + temperatura + sudore grezzo** | **0,78** | **0,83** |
 | stress cognitivo contro fisico, senza riposo (con tutto) | 0,73 | 0,78 |
-| fisiologia nuova + magnitudine | 0,86 | 0,90 |
-| fisiologia + movimento degli autori | 0,93 | 0,93 |
+| segnali corporei nuovi + magnitudine | 0,86 | 0,90 |
+| segnali corporei + movimento degli autori | 0,93 | 0,93 |
 
 - Con le feature degli autori le due pareggiano; con le feature nuove **Random Forest ne approfitta molto di più**.
 - Un modello più complesso non porta vantaggi su questi dati: il miglioramento viene dalle feature.
@@ -451,18 +455,42 @@ La loss di validation scende per circa 20 epoche, poi risale mentre quella di ad
 
 ![Curva di loss della MLP](figures/mlp_curva_loss.png)
 
+### Misure complete e test persona per persona
+
+Notebook 04, Parte 12 (decisione 51). Da dicembre l'accuracy è calcolata su tutte le finestre; a novembre (e nel paper) come media delle 21 persone. Per le prove principali ci sono tutte e due, con la deviazione standard fra le persone e la F1 macro (Random Forest, impostazione scelta, 5 semi):
+
+| prova | accuracy (finestre) | accuracy (media per persona) | std fra le persone | F1 macro |
+|---|---|---|---|---|
+| movimento e segnali corporei degli autori | 0,79 | 0,79 | 0,13 | 0,78 |
+| senza movimento, segnali corporei degli autori | 0,61 | 0,61 | 0,14 | 0,59 |
+| + temperatura della pelle | 0,68 | 0,67 | 0,08 | 0,66 |
+| + sudore grezzo | 0,70 | 0,70 | 0,07 | 0,69 |
+| segnali corporei nuovi + magnitudine | 0,80 | 0,81 | 0,08 | 0,80 |
+
+Il **test di Wilcoxon** confronta due prove persona per persona e dice se il miglioramento può venire dal caso (significativo se p < 0,05):
+
+| confronto | prima → dopo | persone che migliorano | p |
+|---|---|---|---|
+| senza movimento: autori → + temperatura | 0,61 → 0,67 | 13 su 21 | 0,067 |
+| + temperatura → + sudore | 0,67 → 0,70 | 15 su 21 | 0,076 |
+| **autori → segnali corporei nuovi** | 0,61 → 0,70 | **17 su 21** | **0,003** |
+| segnali corporei nuovi → + magnitudine | 0,70 → 0,81 | 20 su 21 | < 0,001 |
+| MLP → Random Forest | 0,68 → 0,70 | 13 su 21 | 0,34 |
+
+- Le feature nuove nel loro insieme migliorano davvero, e con loro la differenza fra le persone si dimezza (std 0,14 → 0,07). Temperatura e sudore presi uno alla volta non bastano: con 21 persone servono differenze più grandi.
+- Random Forest e MLP si equivalgono: conta cosa si misura, non il modello.
+
 ### Shortcut learning
 
 Una **scorciatoia** è un indizio facile che nei dati va insieme all'etichetta, ma che non è lo stress: per esempio il movimento, la postura del polso, il riposo che è sempre all'inizio dell'esperimento, il sudore che resta alto dopo la corsa, il battito che dal polso si vede solo da fermi. La tabella completa, con il controllo fatto per ogni scorciatoia e il risultato, è in [`docs/shortcut_learning.md`](docs/shortcut_learning.md).
 
 ## Prossimi passi
 
-- guida PDF della CNN;
+- la tesi (struttura in revisione con la relatrice);
 - aggiornamento per la prof;
-- la tesi (struttura in revisione);
 - CNN con la seconda metà delle pause, solo se avanza tempo.
 
-Fine del lavoro sperimentale: 19 dicembre 2026.
+Lavoro sperimentale chiuso l'8 dicembre 2026 (scadenza: 19 dicembre).
 
 ---
 
@@ -480,7 +508,8 @@ notebooks/
   04_feature_nuove.ipynb             feature dai segnali grezzi (magnitudine, temperatura
                                      della pelle, sudore; qualità del PPG),
                                      prove con e senza movimento, MLP, baseline e
-                                     pause, ablation per sensore, curva di loss della MLP
+                                     pause, ablation per sensore, curva di loss della MLP,
+                                     misure complete e test di Wilcoxon
   05_cnn.ipynb                       CNN sui segnali grezzi (PyTorch, finestre da 10 s), con e senza
                                      movimento, curve di loss
 docs/
@@ -502,3 +531,4 @@ I notebook sono pensati per Google Colab: **Runtime → Esegui tutte**.
 
 - Schreiber P., Burbach S., Cinar B., Mackert L., Maleshkova M. *VitaStress: A Multimodal Dataset for Stress Detection.* ICMI 2025.
 - Schreiber P., Cinar B., Mackert L., Maleshkova M. *Stress Detection from Multimodal Wearable Sensor Data.* arXiv:2508.10468, 2025.
+- Geirhos R., Jacobsen J.-H., Michaelis C., Zemel R., Brendel W., Bethge M., Wichmann F. A. *Shortcut learning in deep neural networks.* Nature Machine Intelligence 2, 665–673, 2020.

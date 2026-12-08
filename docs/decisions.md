@@ -224,6 +224,34 @@ Senza movimento la rete migliora di 13 punti ed è stabile fra i semi; riconosce
 
 Risultati (accuracy): senza movimento 0,68 (senza early stopping 0,64; Random Forest 0,70); con la magnitudine 0,77 (0,75; Random Forest 0,80). Epoca migliore in media la 19ª senza movimento e la 22ª con la magnitudine: poi la loss di validation risale mentre quella di addestramento continua a scendere. La MLP migliora un po', ma resta sotto Random Forest.
 
+**51. Misure complete e test persona per persona** (8 dicembre; dall'analisi del progetto). Notebook 04, Parte 12 (Fasi 37–39).
+
+Da dicembre l'accuracy era calcolata su tutte le finestre (righe giuste ÷ righe totali), a novembre come media delle accuracy delle 21 persone: le persone con più righe pesano in modo diverso. Per le prove principali si danno ora tutte e due, con la **deviazione standard fra le persone** e la **F1 macro** (Random Forest, 5 semi, impostazione scelta):
+
+| prova | accuracy (tutte le finestre) | accuracy (media per persona) | std fra le persone | F1 macro |
+|---|---|---|---|---|
+| movimento e segnali corporei degli autori | 0,79 | 0,79 | 0,13 | 0,78 |
+| senza movimento, segnali corporei degli autori | 0,61 | 0,61 | 0,14 | 0,59 |
+| + temperatura della pelle | 0,68 | 0,67 | 0,08 | 0,66 |
+| + sudore grezzo | 0,70 | 0,70 | 0,07 | 0,69 |
+| segnali corporei nuovi + magnitudine | 0,80 | 0,81 | 0,08 | 0,80 |
+
+Le misure dicono la stessa cosa (differenze di un punto). Nella tesi: accuracy su tutte le finestre come numero principale, media per persona ± std e F1 macro nella tabella dei risultati.
+
+**Test di Wilcoxon** sulle accuracy delle 21 persone (`scipy.stats.wilcoxon`): dice se un miglioramento si ripete sulle persone o può venire dal caso.
+
+| confronto | prima → dopo | persone che migliorano | p |
+|---|---|---|---|
+| senza movimento: autori → + temperatura | 0,61 → 0,67 | 13 su 21 | 0,067 |
+| + temperatura → + sudore | 0,67 → 0,70 | 15 su 21 | 0,076 |
+| **autori → segnali corporei nuovi** | 0,61 → 0,70 | **17 su 21** | **0,003** |
+| segnali corporei nuovi → + magnitudine | 0,70 → 0,81 | 20 su 21 | < 0,001 |
+| MLP (early stopping per persone) → Random Forest | 0,68 → 0,70 | 13 su 21 | 0,34 |
+
+Lettura: le feature nuove nel loro insieme migliorano davvero; temperatura e sudore presi uno alla volta no (con 21 persone servono differenze più grandi). Random Forest e MLP si equivalgono. Con le feature nuove la deviazione standard fra le persone si dimezza (0,14 → 0,07).
+
+**52. Il binario resta con il metodo degli autori** (8 dicembre). Il notebook 02 (binario, chiuso il 6 novembre) usa la normalizzazione su tutta la sessione e non ha le correzioni venute dopo (`ddca342b`, `a5e823ad`, pulsanti doppi): è la replica del paper, non va rifatto. Lo dichiarano una nota nel notebook 02 e il README. Il notebook 01 e il 02 sono stati rieseguiti, così nella repo hanno gli output; nel notebook 02 «fisiologia» è diventato «segnali corporei» (decisione 45), e la figura `importanza_feature_rf.png` è stata rifatta con la nuova legenda.
+
 ## Da decidere
 
 - Fase di preparazione del discorso: conta come stress? (per ora esclusa)

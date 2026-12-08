@@ -431,3 +431,27 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 
 **Prossimo passo**
 - Guida PDF della CNN; struttura della tesi; aggiornamento per la prof
+
+---
+
+## 8 dicembre, sera — Chiusura del lavoro sperimentale
+
+**Fatto**
+- Analisi completa del progetto: mancavano una metrica unica, un test statistico, gli output dei notebook 01 e 02 e la dichiarazione dei limiti del binario
+- Notebook 04, Parte 12 (Fasi 37–39): accuracy su tutte le finestre e media per persona, std fra le persone, F1 macro; test di Wilcoxon persona per persona (decisione 51). Notebook rieseguito (48 minuti): le Parti 1–11 danno gli stessi numeri di prima
+- Notebook 01 e 02 rieseguiti con gli output; nel 02 «fisiologia» → «segnali corporei», nota sul binario che resta con il metodo degli autori (decisione 52); `importanza_feature_rf.png` rifatta con la nuova legenda
+- README rivisto: nota sul binario, numeri di novembre segnalati come tali, sezione «Misure complete e test persona per persona», riferimento a Geirhos et al.
+- Cartella `Desktop\TIROCINIO` riorganizzata per argomenti, con 16 PDF di spiegazione (uno per argomento, con frasi da dire e domande della prof)
+
+**Risultati**
+- Le tre misure coincidono entro un punto; F1 macro uno o due punti sotto l'accuracy
+- Feature nuove senza movimento: 0,61 → 0,70, 17 persone su 21 migliorano, p = 0,003; temperatura e sudore da soli non significativi (p = 0,067 e 0,076)
+- Magnitudine: +10 punti, 20 persone su 21, p < 0,001
+- MLP contro Random Forest: 0,68 contro 0,70, p = 0,34 (si equivalgono)
+
+**Capito**
+- Il risultato principale (le feature nuove aiutano senza movimento) regge anche persona per persona; i singoli gruppi no, con 21 persone
+- Con le feature nuove il modello va bene su più persone (std fra le persone 0,14 → 0,07)
+
+**Prossimo passo**
+- Tesi: approvare la bozza della struttura, poi le figure mancanti e la scrittura
