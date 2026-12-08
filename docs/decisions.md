@@ -178,6 +178,46 @@ Lettura:
 
 Il paper non ha un'ablation per sensore (solo «segnali corporei» e «movimento»): è un contributo nostro. Confronto con la Tabella 2 (Random Forest): tutte le feature degli autori 0,77 nel paper, 0,79 noi; soli segnali corporei 0,66 nel paper, 0,61 noi con le feature degli autori e 0,70 con quelle nuove. Le impostazioni sono diverse (normalizzazione, fasi incluse), quindi il confronto è indicativo.
 
+**48. CNN, prima versione: senza pause** (7 dicembre; scelta di Matteo). La piccola CNN (indicazione della prof del 30 novembre) è provata prima nell'impostazione più semplice: 4 fasi principali, ultimi 5 minuti del riposo iniziale come classe «riposo», **senza pause**, normalizzazione sulla baseline (decisione 44) applicata ai segnali grezzi. Cambia in parte la decisione 46, che metteva le pause anche per la CNN. Motivi: per una cosa nuova (PyTorch, validation per persone, early stopping) si cambia una cosa alla volta; le pause sono il caso più difficile e un risultato basso non direbbe se il problema è la rete o i dati; il confronto con Random Forest in questa impostazione c'è già. La versione con la seconda metà delle pause viene dopo, se questa funziona.
+
+Prima versione (7 dicembre; sostituita dalla seconda, decisione 49):
+- canali: sudore (`bioz`, in logaritmo), temperatura della pelle, PPG verde, magnitudine (solo nella versione con movimento); tutti a 32 Hz, finestre da 30 s (960 punti); finestre con più del 20% di valori mancanti in un canale scartate → 964 finestre (Random Forest: 957 righe);
+- il battito del braccialetto (`bpm`) **non** è fra i canali: la rete deve ricavarlo dal PPG;
+- rete: 2 strati convoluzionali (16 e 32 filtri da 7 punti, `ReLU`, `MaxPool` da 4), media globale, uscita a 3 classi; 4.179 pesi; `Adam` (lr 0,001), gruppi da 32;
+- validation per persone: in ogni giro del leave-one-subject-out 4 delle 20 persone di addestramento, scelte a caso; early stopping con pazienza 8, massimo 60 epoche, pesi dell'epoca migliore; 3 semi.
+
+Risultati (accuracy, media su 3 semi):
+
+| | CNN | RF, media e std delle stesse finestre | RF, feature a mano (notebook 04) |
+|---|---|---|---|
+| senza movimento | **0,46** (semi 0,42–0,50) | 0,61 | 0,74 |
+| con movimento | **0,83** (semi 0,79–0,85) | 0,83 | 0,88 |
+
+Con il movimento la CNN riconosce molto bene lo sforzo fisico (0,93) e pareggia Random Forest sui segnali grezzi. Senza movimento resta sotto anche al controllo con media e deviazione standard: l'informazione c'è, ma la rete non la trova. Le curve di loss mostrano overfitting precoce: senza movimento l'epoca migliore è in media la 9ª, poi la loss di validation risale mentre quella di addestramento continua a scendere. Con meno di 1.000 finestre le feature fatte a mano battono la rete; manca anche il battito del braccialetto, e il PPG grezzo è coperto dal movimento. Nessuna altra configurazione provata (decisione 32).
+
+**49. CNN, seconda versione: finestre da 10 s e struttura del collega** (8 dicembre; scelta di Matteo). La prima versione (decisione 48) aveva poche finestre (964) e senza movimento imparava a memoria le persone di addestramento. Confrontando con la CNN del collega (`pipeline.ipynb`, commit del 1° dicembre) e provando la sua rete sui nostri dati (senza movimento 0,56 contro 0,46, con movimento 0,84 contro 0,83, un seme), si è deciso di prendere da lui **finestre e struttura della rete**, tenendo le nostre scelte di metodo.
+
+Dal collega:
+- finestre da **10 s** a **25 Hz** (250 punti), una dopo l'altra dentro le fasi: 2.890 finestre dopo il riferimento (tre volte la prima versione);
+- rete: **4 blocchi** (convoluzione con 32 filtri da 7 punti, BatchNorm, ReLU, MaxPool da 2), media globale, dropout 0,3, uscita a 3 classi; 22.883 pesi; `AdamW` (lr 0,001, weight decay 0,01); pesi per classe nella loss.
+
+Nostro, diverso dal collega:
+- **normalizzazione sulla baseline** (decisione 44; lui usa tutta la sessione, cioè il data leakage tolto a dicembre); riferimento = prime 30 finestre (5 minuti) di riposo, poi tolte;
+- **riposo** = ultimi 5 minuti del riposo iniziale, senza pause (decisione 48; lui usa tutti i 10 minuti);
+- **canali**: sudore (`bioz` in log), temperatura della pelle, PPG verde, e la **magnitudine** nella versione con movimento (lui: 3 assi dell'accelerometro, che contengono la postura, e i 3 PPG; niente temperatura);
+- **versione senza movimento** (lui non la fa);
+- **early stopping** su 4 persone di validation, pazienza 8, massimo 60 epoche, con le curve di loss (lui: 20 epoche fisse, senza validation);
+- **3 semi** (lui: uno).
+
+Risultati (accuracy, media su 3 semi; notebook `05_cnn.ipynb`, che ora contiene solo questa versione):
+
+| | CNN, prima versione | **CNN, seconda versione** | RF, media e std delle stesse finestre | RF, feature a mano (30 s) |
+|---|---|---|---|---|
+| senza movimento | 0,46 | **0,59** (0,59–0,60) | 0,60 | 0,74 |
+| con movimento | 0,83 | **0,83** (0,82–0,84) | 0,82 | 0,88 |
+
+Senza movimento la rete migliora di 13 punti ed è stabile fra i semi; riconosce il riposo (0,86) ma lo stress mentale una volta su due (0,52). Pareggia Random Forest su media e deviazione standard dei segnali grezzi e resta sotto le feature fatte a mano. Curve di loss: senza movimento l'epoca migliore è in media la 3ª, poi la rete comincia a imparare a memoria. Con il movimento riconosce molto bene lo sforzo fisico (0,94). Il collega arriva a 0,90 con movimento per l'impostazione (postura, normalizzazione sulla sessione, riposo intero), non per la rete. Nella tesi va dichiarato che la struttura della rete viene dal lavoro del collega.
+
 ## Da decidere
 
 - Fase di preparazione del discorso: conta come stress? (per ora esclusa)

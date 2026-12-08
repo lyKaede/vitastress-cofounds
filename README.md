@@ -421,10 +421,23 @@ Nel notebook 04 «tutte» sono i segnali corporei nuovi più la magnitudine.
 
 ![Ablation per sensore, feature nuove](figures/ablation_sensori_nuove.png)
 
+### CNN sui segnali grezzi
+
+Notebook `05_cnn.ipynb`, in PyTorch. La rete legge direttamente i segnali grezzi, senza feature fatte a mano: sudore (`bioz`), temperatura della pelle, PPG verde e, nella versione con movimento, la magnitudine; tutti a 25 Hz, **finestre da 10 s** (250 punti, 2.890 finestre). La struttura della rete viene dal lavoro di un collega sullo stesso dataset: 4 blocchi (32 filtri, BatchNorm, ReLU, MaxPool), media globale, dropout, `AdamW` con weight decay, pesi per classe (circa 23.000 pesi). Impostazione nostra: normalizzazione sulla baseline, ultimi 5 minuti di riposo, senza pause; in ogni giro del leave-one-subject-out 4 persone fanno da validation per l'early stopping; 3 semi (decisioni 48 e 49).
+
+| accuracy | CNN | RF, media e std delle stesse finestre | RF, feature a mano |
+|---|---|---|---|
+| senza movimento | 0,59 | 0,60 | 0,74 |
+| con movimento | 0,83 | 0,82 | 0,88 |
+
+Con il movimento la CNN riconosce molto bene lo sforzo fisico (0,94). Senza movimento pareggia Random Forest su media e deviazione standard dei segnali grezzi, ma resta sotto le feature fatte a mano: dopo poche epoche comincia a imparare a memoria le persone di addestramento (la loss di validation risale). Una prima versione con finestre da 30 s e una rete più piccola faceva 0,46 senza movimento.
+
+![Curve di loss della CNN](figures/cnn_curve_loss.png)
+
 ## Prossimi passi
 
 - **curva di loss** della MLP con validation su persone tenute da parte;
-- **piccola CNN** sui segnali grezzi in PyTorch, con e senza movimento;
+- **CNN**: guida PDF; versione con la seconda metà delle pause solo se c'è tempo;
 - **shortcut learning** come filo conduttore della tesi; poi conclusioni e tesi.
 
 Fine del lavoro sperimentale: 19 dicembre 2026.
@@ -446,6 +459,8 @@ notebooks/
                                      della pelle, sudore; qualità del PPG),
                                      prove con e senza movimento, MLP, baseline e
                                      pause, ablation per sensore
+  05_cnn.ipynb                       CNN sui segnali grezzi (PyTorch, finestre da 10 s), con e senza
+                                     movimento, curve di loss
 docs/
   piano.md                           piano di lavoro
   feature_autori.md                  feature usate dagli autori

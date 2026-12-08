@@ -80,7 +80,7 @@ Stessi blocchi da 30 s del notebook 03.
 1. ✅ **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe; riposo = seconda metà delle pause. Fatto il 4 dicembre (notebook 03 Parte 7, notebook 04 Parte 9; decisioni 44–46).
 2. ✅ **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura, più un blocco senza accelerometro e il controllo del sensore mescolato. Fatto il 7 dicembre (notebook 03 Parte 8, notebook 04 Parte 10; decisione 47).
 3. **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation).
-4. **Piccola CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF.
+4. ✅ **CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF. Prima versione il 7 dicembre (decisione 48: senza movimento 0,46, con movimento 0,83); seconda versione l'8 dicembre, con finestre da 10 s e la struttura della rete del collega (decisione 49): senza movimento 0,59, con movimento 0,83. Da fare: guida PDF; versione con le pause solo se c'è tempo.
 5. **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi.
 
 ## Passo 7 — Conclusioni e tesi

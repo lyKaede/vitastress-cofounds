@@ -370,3 +370,47 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 
 **Prossimo passo**
 - Curva di loss della MLP con validation per persone
+
+---
+
+## 7 dicembre, pomeriggio — Piccola CNN, prima versione
+
+**Deciso**
+- La prima CNN si fa senza pause: 4 fasi, ultimi 5 minuti di riposo, baseline (decisione 48). Prima una cosa nuova alla volta, poi eventualmente le pause
+
+**Fatto**
+- Notebook `05_cnn.ipynb` in PyTorch: segnali grezzi a 32 Hz (sudore, pelle, PPG verde, magnitudine), finestre da 30 s, normalizzazione sulla baseline, 2 strati convoluzionali, validation su 4 persone, early stopping; 3 semi
+- Curve di loss (blu addestramento, rossa validation) e controllo con Random Forest su media e deviazione standard delle stesse finestre
+- Notebook e grafico `cnn_curve_loss.png` copiati sul PC
+
+**Risultati (accuracy, 3 semi)**
+- Senza movimento: CNN 0,46 (0,42–0,50); RF su media e std delle finestre 0,61; RF con le feature a mano 0,74
+- Con movimento: CNN 0,83; RF su media e std 0,83; RF con le feature a mano 0,88
+
+**Capito**
+- Senza movimento la rete impara a memoria le persone di addestramento: la loss di validation smette di scendere dopo poche epoche
+- L'informazione nei segnali grezzi c'è (media e std bastano per 0,61), ma con meno di 1.000 finestre la rete non la trova; e senza `bpm` il PPG grezzo non basta
+- Conta cosa si misura, non il modello
+
+**Prossimo passo**
+- Guida PDF della CNN; curva di loss della MLP; decidere se fare la versione con le pause
+
+---
+
+## 8 dicembre — CNN, seconda versione
+
+**Fatto**
+- Letta la CNN del collega (`pipeline.ipynb`, 1° dicembre): finestre da 10 s, 4 blocchi con BatchNorm, dropout, weight decay, pesi per classe; 3 assi dell'accelerometro, normalizzazione sulla sessione, 20 epoche fisse, un seme; 0,90 con movimento
+- Provata la sua rete sui nostri dati: con movimento come la nostra (0,84 contro 0,83), senza movimento meglio (0,56 contro 0,46)
+- Notebook 05 riscritto (decisione 49): finestre e rete del collega; baseline, riposo, magnitudine, versione senza movimento, early stopping e 3 semi nostri. Eseguito (26 minuti) e copiato sul PC con il nuovo `cnn_curve_loss.png`
+
+**Risultati (accuracy, 3 semi)**
+- Senza movimento: 0,46 → **0,59** (0,59–0,60); RF su media e std delle stesse finestre 0,60; RF con le feature a mano 0,74
+- Con movimento: 0,83; RF su media e std 0,82; feature a mano 0,88
+
+**Capito**
+- Più esempi (finestre da 10 s) e freni contro l'overfitting aiutano la rete, ma senza movimento arriva solo al livello di media e deviazione standard dei segnali: le feature fatte a mano restano migliori
+- Il collega ha numeri più alti per l'impostazione (postura, normalizzazione sulla sessione, riposo intero), non per la rete. Nella stessa impostazione i nostri numeri di novembre e i suoi coincidono entro uno o due punti
+
+**Prossimo passo**
+- Guida PDF della CNN; curva di loss della MLP; tabella dello shortcut learning
