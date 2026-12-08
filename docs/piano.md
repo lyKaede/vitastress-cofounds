@@ -76,12 +76,12 @@ Stessi blocchi da 30 s del notebook 03.
 - Poi con le feature nuove, con la stessa validazione e il confronto con i sei classificatori.
 - **Fatto (23 novembre, su GitHub con il commit «MLP con nuove features»):** senza movimento MLP 0,78 contro Random Forest 0,83; con il movimento degli autori 0,93 tutte e due; con la magnitudine MLP 0,86 contro RF 0,90. Le feature nuove aiutano soprattutto Random Forest.
 
-## Passo 6 — Indicazioni della call del 30 novembre (in corso)
+## Passo 6 — Indicazioni della call del 30 novembre ✅
 1. ✅ **Normalizzazione sulla baseline** di ogni persona (notebook 03 e 04): primi 5 minuti di riposo come riferimento, ultimi 5 come classe; riposo = seconda metà delle pause. Fatto il 4 dicembre (notebook 03 Parte 7, notebook 04 Parte 9; decisioni 44–46).
 2. ✅ **Ablation per sensore:** tutte / senza accelerometro / senza battito / senza sudore / senza temperatura, più un blocco senza accelerometro e il controllo del sensore mescolato. Fatto il 7 dicembre (notebook 03 Parte 8, notebook 04 Parte 10; decisione 47).
-3. **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation).
+3. ✅ **Curva di loss della MLP con validation per persone** (blu addestramento, rossa validation). Fatto l'8 dicembre (notebook 04 Parte 11; decisione 50): senza movimento 0,68, con la magnitudine 0,77.
 4. ✅ **CNN in PyTorch** (notebook 05), con e senza movimento, più la guida PDF. Prima versione il 7 dicembre (decisione 48: senza movimento 0,46, con movimento 0,83); seconda versione l'8 dicembre, con finestre da 10 s e la struttura della rete del collega (decisione 49): senza movimento 0,59, con movimento 0,83. Da fare: guida PDF; versione con le pause solo se c'è tempo.
-5. **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi.
+5. ✅ **Shortcut learning:** tabella delle scorciatoie e filo conduttore della tesi. Tabella fatta l'8 dicembre (`docs/shortcut_learning.md`); il testo va nella tesi.
 
 ## Passo 7 — Conclusioni e tesi
 - Tabella finale; discussione: quale modello, quali feature, stress o movimento?

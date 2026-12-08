@@ -218,6 +218,12 @@ Risultati (accuracy, media su 3 semi; notebook `05_cnn.ipynb`, che ora contiene 
 
 Senza movimento la rete migliora di 13 punti ed è stabile fra i semi; riconosce il riposo (0,86) ma lo stress mentale una volta su due (0,52). Pareggia Random Forest su media e deviazione standard dei segnali grezzi e resta sotto le feature fatte a mano. Curve di loss: senza movimento l'epoca migliore è in media la 3ª, poi la rete comincia a imparare a memoria. Con il movimento riconosce molto bene lo sforzo fisico (0,94). Il collega arriva a 0,90 con movimento per l'impostazione (postura, normalizzazione sulla sessione, riposo intero), non per la rete. Nella tesi va dichiarato che la struttura della rete viene dal lavoro del collega.
 
+**Confronto alla pari** (8 dicembre, notebook 05 Fase 11). La CNN non ha il battito del braccialetto (`bpm`), che è un valore già calcolato. Togliendolo anche alle feature fatte a mano (stessa impostazione senza pause): senza movimento Random Forest 0,74 → 0,65, MLP 0,66 → 0,57, contro la CNN 0,59; con movimento Random Forest 0,88 → 0,81, MLP 0,84 → 0,76, CNN 0,83. A parità di informazione la CNN sta fra la MLP e Random Forest: gran parte della distanza veniva dal battito del braccialetto.
+
+**50. Curva di loss della MLP con validation per persone** (8 dicembre; indicazione della prof del 30 novembre). Notebook 04, Parte 11. La stessa MLP (64 e 32 neuroni) è addestrata un'epoca alla volta con `partial_fit`; in ogni giro del leave-one-subject-out 4 delle 20 persone di addestramento, scelte a caso, fanno da validation. Dopo ogni epoca si misura la `log_loss` su addestramento e validation; si tiene la rete dell'epoca con la validation migliore e ci si ferma dopo 20 epoche senza miglioramenti (massimo 300). È diverso da `early_stopping=True` (decisione 42), che teneva da parte il 10% delle righe a caso, quindi righe delle stesse persone. Impostazione scelta (baseline e seconda metà delle pause), 3 semi.
+
+Risultati (accuracy): senza movimento 0,68 (senza early stopping 0,64; Random Forest 0,70); con la magnitudine 0,77 (0,75; Random Forest 0,80). Epoca migliore in media la 19ª senza movimento e la 22ª con la magnitudine: poi la loss di validation risale mentre quella di addestramento continua a scendere. La MLP migliora un po', ma resta sotto Random Forest.
+
 ## Da decidere
 
 - Fase di preparazione del discorso: conta come stress? (per ora esclusa)

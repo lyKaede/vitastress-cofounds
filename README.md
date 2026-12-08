@@ -2,13 +2,14 @@
 
 Tirocinio · Interfacce uomo-macchina · Università degli Studi dell'Insubria · 2026
 
-**Stato:** in corso. Binario replicato (passi 1 e 2); classificatore ternario, ablation e prima MLP fatti (passo 3). Feature dai segnali grezzi (passo 4) e MLP con le feature nuove (passo 5) fatti.
+**Stato:** lavoro sperimentale quasi finito (fine il 19 dicembre). Passi 1–5 fatti a novembre; a dicembre le indicazioni della call del 30 novembre: normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi e tabella dello shortcut learning.
 
 > **In breve**
-> - Il classificatore binario degli autori è **replicato**: Random Forest **0,93** contro l'**0,89** del paper.
-> - Il modello si appoggia molto al **movimento** (61% dell'importanza), e quasi metà di quel peso viene dalla **postura del polso**.
-> - Su una persona con il **braccialetto orientato al contrario** il modello sbaglia quasi tutti i riposi; con la sola fisiologia li riconosce tutti.
-> - **Ternario** (riposo / stress cognitivo e sociale / stress fisico): Random Forest **0,93** contro lo **0,77** del paper. Con la **sola fisiologia** scende a 0,74: riconosce il riposo, ma **confonde lo stress mentale con lo sforzo fisico**.
+> - Il classificatore binario degli autori è **replicato**: Random Forest **0,93** contro l'**0,89** del paper. Anche il ternario (riposo / stress mentale / sforzo fisico) torna: **0,93**, sopra lo 0,77 del paper per via dei momenti inclusi nella tabella.
+> - Una parte del risultato viene da **scorciatoie** (shortcut learning): il movimento, la postura del polso, il riposo sempre all'inizio. Con una valutazione più onesta (normalizzazione sulla baseline, pause come riposo) Random Forest scende a **0,79**.
+> - **Senza movimento** il braccialetto riconosce bene il riposo, ma lo stress mentale circa **una volta su due**. Le feature nuove dai segnali grezzi (temperatura della pelle, sudore) portano i soli segnali corporei da **0,61** a **0,70**.
+> - L'**ablation per sensore** dice che conta soprattutto l'accelerometro, poi il battito; sudore e temperatura servono senza movimento, per separare lo stress mentale dallo sforzo fisico.
+> - Un modello più complesso non aiuta: la **MLP** e la **CNN** sui segnali grezzi non battono Random Forest. Conta cosa si misura, non il modello.
 
 ---
 
@@ -17,7 +18,8 @@ Tirocinio · Interfacce uomo-macchina · Università degli Studi dell'Insubria �
 Partendo dal dataset VitaStress e dal lavoro dei suoi autori, il progetto:
 1. riproduce il loro classificatore binario stress / non stress;
 2. aggiunge feature calcolate dai segnali grezzi del braccialetto (PPG, conduttanza cutanea), che gli autori non usano;
-3. confronta classificatori classici e una piccola rete neurale (MLP).
+3. confronta classificatori classici, una piccola rete neurale (MLP) e una rete convoluzionale (CNN) sui segnali grezzi;
+4. controlla, una alla volta, le scorciatoie che il modello potrebbe usare al posto dello stress (shortcut learning).
 
 **Regola:** prima si rifà il risultato degli autori, poi si cambia una cosa alla volta.
 **Validazione, sempre la stessa:** **leave-one-subject-out**, cioè addestramento su 20 persone e prova sulla 21ª, a rotazione. Il modello viene sempre provato su una persona che non ha mai visto.
@@ -30,8 +32,8 @@ Partendo dal dataset VitaStress e dal lavoro dei suoi autori, il progetto:
 | 3 | classificatore ternario, ablation, prima MLP | ✅ |
 | 4 | feature dai segnali grezzi | ✅ (3 gruppi nel modello, PPG documentato) |
 | 5 | MLP con le nuove feature | ✅ |
-| 6 | rete profonda sui segnali grezzi (opzionale) | da fare |
-| 7 | conclusioni e relazione | da fare |
+| 6 | indicazioni della call del 30 novembre: baseline e pause, ablation per sensore, curve di loss, CNN, shortcut learning | ✅ |
+| 7 | conclusioni e tesi | in corso |
 
 ---
 
@@ -357,7 +359,7 @@ La stessa MLP del passo 3 (64 e 32 neuroni, senza early stopping), accanto a Ran
 
 ---
 
-## Passo 6 — Normalizzazione sulla baseline e pause come riposo (in corso)
+## Passo 6 — Indicazioni della call del 30 novembre
 
 Indicazioni della call del 30 novembre:
 - ogni persona è normalizzata sul suo **riposo iniziale**, non più su tutta la sessione;
@@ -432,13 +434,33 @@ Notebook `05_cnn.ipynb`, in PyTorch. La rete legge direttamente i segnali grezzi
 
 Con il movimento la CNN riconosce molto bene lo sforzo fisico (0,94). Senza movimento pareggia Random Forest su media e deviazione standard dei segnali grezzi, ma resta sotto le feature fatte a mano: dopo poche epoche comincia a imparare a memoria le persone di addestramento (la loss di validation risale). Una prima versione con finestre da 30 s e una rete più piccola faceva 0,46 senza movimento.
 
+La CNN però non ha il battito del braccialetto (`bpm`), che è un valore già calcolato. Togliendolo anche alle feature fatte a mano, senza movimento Random Forest scende a 0,65 e la MLP a 0,57: **a parità di informazione** la CNN (0,59) sta fra le due. Gran parte della distanza veniva dal battito.
+
 ![Curve di loss della CNN](figures/cnn_curve_loss.png)
+
+### Curva di loss della MLP
+
+Notebook 04, Parte 11. La stessa MLP di sempre (64 e 32 neuroni) viene addestrata **un'epoca alla volta**; in ogni giro del leave-one-subject-out 4 delle 20 persone di addestramento fanno da validation (linea rossa) e la rete si ferma all'epoca in cui la loss di validation è più bassa (decisione 50). Impostazione scelta (baseline e seconda metà delle pause), 3 semi.
+
+| accuracy | MLP, early stopping per persone | MLP senza early stopping | Random Forest |
+|---|---|---|---|
+| senza movimento | 0,68 | 0,64 | 0,70 |
+| con movimento (magnitudine) | 0,77 | 0,75 | 0,80 |
+
+La loss di validation scende per circa 20 epoche, poi risale mentre quella di addestramento continua a scendere: da lì la rete impara a memoria le persone di addestramento. Fermarla prima aiuta un po', ma la MLP resta sotto Random Forest.
+
+![Curva di loss della MLP](figures/mlp_curva_loss.png)
+
+### Shortcut learning
+
+Una **scorciatoia** è un indizio facile che nei dati va insieme all'etichetta, ma che non è lo stress: per esempio il movimento, la postura del polso, il riposo che è sempre all'inizio dell'esperimento, il sudore che resta alto dopo la corsa, il battito che dal polso si vede solo da fermi. La tabella completa, con il controllo fatto per ogni scorciatoia e il risultato, è in [`docs/shortcut_learning.md`](docs/shortcut_learning.md).
 
 ## Prossimi passi
 
-- **curva di loss** della MLP con validation su persone tenute da parte;
-- **CNN**: guida PDF; versione con la seconda metà delle pause solo se c'è tempo;
-- **shortcut learning** come filo conduttore della tesi; poi conclusioni e tesi.
+- guida PDF della CNN;
+- aggiornamento per la prof;
+- la tesi (struttura in revisione);
+- CNN con la seconda metà delle pause, solo se avanza tempo.
 
 Fine del lavoro sperimentale: 19 dicembre 2026.
 
@@ -458,7 +480,7 @@ notebooks/
   04_feature_nuove.ipynb             feature dai segnali grezzi (magnitudine, temperatura
                                      della pelle, sudore; qualità del PPG),
                                      prove con e senza movimento, MLP, baseline e
-                                     pause, ablation per sensore
+                                     pause, ablation per sensore, curva di loss della MLP
   05_cnn.ipynb                       CNN sui segnali grezzi (PyTorch, finestre da 10 s), con e senza
                                      movimento, curve di loss
 docs/
@@ -466,6 +488,7 @@ docs/
   feature_autori.md                  feature usate dagli autori
   decisions.md                       decisioni prese e motivi
   logbook.md                         diario di lavoro
+  shortcut_learning.md               scorciatoie, controlli e risultati
   guide/                             spiegazione passo per passo di ogni notebook
                                      e aggiornamento per la prof
 figures/                             grafici prodotti

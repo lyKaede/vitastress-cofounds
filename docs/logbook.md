@@ -414,3 +414,20 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 
 **Prossimo passo**
 - Guida PDF della CNN; curva di loss della MLP; tabella dello shortcut learning
+
+---
+
+## 8 dicembre, pomeriggio — Curva di loss della MLP e shortcut learning
+
+**Fatto**
+- Notebook 04, Parte 11 (Fasi 34–36): MLP addestrata un'epoca alla volta, validation su 4 persone, early stopping per persone, curve di loss (decisione 50). Notebook rieseguito (46 minuti) e copiato sul PC con `mlp_curva_loss.png`
+- `docs/shortcut_learning.md`: tabella scorciatoia → controllo → risultato (7 scorciatoie) e altri controlli contro risultati troppo ottimisti
+- README aggiornato dall'inizio (stato, «In breve», passi)
+- Bozza della nuova struttura della tesi, da rivedere
+
+**Risultati**
+- MLP senza movimento 0,64 → 0,68 con l'early stopping per persone; con la magnitudine 0,75 → 0,77; Random Forest 0,70 e 0,80
+- Epoca migliore in media la 19ª–22ª, poi la rete impara a memoria
+
+**Prossimo passo**
+- Guida PDF della CNN; struttura della tesi; aggiornamento per la prof
