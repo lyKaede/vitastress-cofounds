@@ -2,8 +2,10 @@
 VitaStress/
 data/
 
-# materiale personale del tirocinio (guide dei notebook, preparazione delle call)
+# note di lavoro personali (guide dei notebook, diario, piano)
 docs/guide/
+docs/logbook.md
+docs/piano.md
 
 # file temporanei di python e jupyter
 __pycache__/

@@ -1,6 +1,6 @@
 # Feature usate dagli autori
 
-**Domanda della prof:** che feature hanno usato gli autori? Solo i valori dello smartwatch, o hanno ricavato altre feature dai dati grezzi?
+**Domanda:** che feature hanno usato gli autori? Solo i valori dello smartwatch, o hanno ricavato altre feature dai dati grezzi?
 
 **Risposta breve:** per battito, sudore e temperatura usano i **valori già calcolati dal braccialetto**. Le uniche feature calcolate da loro sono **media, deviazione standard e varianza dell'accelerometro**. I segnali grezzi fisiologici (PPG e `bioz`) non li usano.
 

@@ -48,9 +48,9 @@ Ogni scelta importante: cosa ho deciso e perché.
 
 **19. `a5e823ad`: errori dovuti alla normalizzazione.** Senza riposo, la media della persona è calcolata solo sulle fasi di stress: metà delle righe di stress finisce sotto la media e viene scambiata per riposo (7 errori su 11 nel calcolo, 5 su 14 nella corsa). Con solo la fisiologia resta bassa (0,69). Rispondere sempre «stress» su questa persona darebbe 1,00: il suo risultato non è confrontabile.
 
-## Ternario (call del 6 novembre)
+## Ternario (6 novembre)
 
-**20. Binario chiuso, si continua sul ternario.** Decisione della prof. Il binario resta come replica riuscita.
+**20. Binario chiuso, si continua sul ternario.** Decisione della relatrice. Il binario resta come replica riuscita.
 
 **21. Classi del ternario come il paper:** riposo / calcolo + discorso (stress cognitivo e sociale) / corsa (stress fisico).
 
@@ -95,7 +95,7 @@ Ogni scelta importante: cosa ho deciso e perché.
 
 **39. Righe senza livello del sudore tolte** (3 blocchi di riposo all'inizio, segnale insufficiente): da 1.170 a 1.167. Il riferimento «fisiologia degli autori» passa da 0,74 a 0,75.
 
-**40. Variabilità del battito (PPG): documentata, non entra nel modello.** Il battito si vede bene nel PPG del polso quasi solo a riposo: finestre da 10 s con il battito visibile (più di metà dell'energia fra 0,5 e 4 Hz alla frequenza del cuore) riposo 71% · calcolo 15% · discorso 4% · corsa 3%, con risultati simili su tutti i canali (verde, rosso, infrarosso, `ppg3`). Anche gli intervalli del braccialetto (`rr_interval`) coprono il 85% del riposo, il 32% del calcolo, l'11% del discorso e lo 0% della corsa. Una colonna di variabilità del battito sarebbe piena a riposo e vuota o sbagliata sotto stress: il modello imparerebbe la qualità del segnale (cioè il movimento), non lo stress. È un limite del braccialetto da polso, da dichiarare nella tesi; spiega anche perché gli autori hanno scartato gli intervalli RR. Decisione mia, 19 novembre.
+**40. Variabilità del battito (PPG): documentata, non entra nel modello.** Il battito si vede bene nel PPG del polso quasi solo a riposo: finestre da 10 s con il battito visibile (più di metà dell'energia fra 0,5 e 4 Hz alla frequenza del cuore) riposo 71% · calcolo 15% · discorso 4% · corsa 3%, con risultati simili su tutti i canali (verde, rosso, infrarosso, `ppg3`). Anche gli intervalli del braccialetto (`rr_interval`) coprono il 85% del riposo, il 32% del calcolo, l'11% del discorso e lo 0% della corsa. Una colonna di variabilità del battito sarebbe piena a riposo e vuota o sbagliata sotto stress: il modello imparerebbe la qualità del segnale (cioè il movimento), non lo stress. È un limite del braccialetto da polso; spiega anche perché gli autori hanno scartato gli intervalli RR. Decisione mia, 19 novembre.
 
 **41. MLP con le feature nuove: in attesa.** Decisione mia, 19 novembre. Fatta il 23 novembre (decisione 43).
 
@@ -103,9 +103,9 @@ Ogni scelta importante: cosa ho deciso e perché.
 
 **43. MLP con le feature nuove** (23 novembre, notebook 04 Parte 8). La stessa MLP del notebook 03 (64 e 32 neuroni, senza early stopping), sulle stesse prove di Random Forest. Senza movimento (media su 5 semi): fisiologia autori 0,74 · + temperatura 0,76 · + sudore **0,78** (Random Forest 0,75 · 0,80 · **0,83**). Cognitivo contro fisico senza riposo: 0,72 → 0,73 (Random Forest 0,72 → 0,78). Con la magnitudine 0,86 (RF 0,90); con il movimento degli autori 0,93 (RF 0,93). Le feature nuove aiutano soprattutto Random Forest: la MLP ne approfitta poco. In alcune prove la MLP arriva a 1.000 iterazioni senza convergere del tutto (`ConvergenceWarning`): l'avviso è silenziato. Nessuna altra configurazione provata (decisione 32).
 
-## Call del 30 novembre
+## Valutazione più rigorosa (dal 30 novembre)
 
-**44. Normalizzazione sulla baseline di ogni persona** (indicazione della prof, 30 novembre; prove del 2 dicembre). Prima ogni persona era normalizzata sulla media e sulla deviazione standard di tutta la sessione, come fanno gli autori. Questo metodo usa anche le fasi di stress della persona di prova e rende il compito più facile: la media cade a metà fra riposo e stress. Ora ogni persona è normalizzata sul suo riposo iniziale:
+**44. Normalizzazione sulla baseline di ogni persona** (indicazione della relatrice, 30 novembre; prove del 2 dicembre). Prima ogni persona era normalizzata sulla media e sulla deviazione standard di tutta la sessione, come fanno gli autori. Questo metodo usa anche le fasi di stress della persona di prova e rende il compito più facile: la media cade a metà fra riposo e stress. Ora ogni persona è normalizzata sul suo riposo iniziale:
 - i **primi 5 minuti** del riposo (10 righe) fanno da riferimento e vengono tolti dalla tabella; gli **ultimi 5** restano come classe «riposo». Le righe scendono a 957;
 - formula: (valore − media del riposo) ÷ deviazione standard del riposo. Se la deviazione standard di una persona è più piccola della mediana fra le persone, si usa la mediana: senza questo minimo i segnali quasi fermi a riposo (`temp_sk1`, `stress_skin`) esplodono.
 
@@ -119,19 +119,19 @@ Lettura: la normalizzazione sulla sessione era ottimista di circa 5 punti (data 
 
 Rifatto nel notebook 04, **Fase 29** (4 dicembre; 957 righe, RF, 5 semi). Con movimento (autori) / senza movimento autori → + temperatura → + sudore / cognitivo contro fisico: sessione 0,93 / 0,71 → 0,76 → 0,80 / 0,78; solo differenza 0,88 / 0,70 → 0,69 → 0,70 / 0,71; differenza ÷ std della sessione 0,91 / 0,70 → 0,73 → 0,73 / 0,72; z-score senza minimo 0,79 / 0,66 → 0,71 → 0,72 / 0,70; **z-score con minimo 0,86 / 0,67 → 0,70 → 0,74 / 0,71**. Qui «cognitivo contro fisico» è calcolato dalle previsioni a tre classi (fra le righe di stress riconosciute come stress, quante hanno il tipo giusto), quindi non coincide con i numeri del 2 dicembre.
 
-**45. «Segnali corporei» e «segnali di movimento»** (2 dicembre). Nella tesi e nei documenti:
+**45. «Segnali corporei» e «segnali di movimento»** (2 dicembre). Nei documenti e nei notebook:
 - **segnali corporei** = battito, sudore, temperatura (prima «fisiologia» o «feature fisiologiche»);
 - **segnali di movimento** = accelerometro: le 9 colonne degli autori e la magnitudine.
 
 «Senza movimento» vuol dire con i soli segnali corporei.
 
-**46. Finestre di riposo: la seconda metà delle pause** (prof il 2 e il 4 dicembre; scelta nostra il 4 dicembre). La prof ha confermato:
+**46. Finestre di riposo: la seconda metà delle pause** (2 e 4 dicembre). La relatrice ha confermato:
 - la separazione dei primi 5 minuti;
 - la stessa normalizzazione (z-score sulla baseline, decisione 44) per tutte le finestre;
 - il classificatore sempre a tre classi;
 - la possibilità di usare come riposo anche le pause fra i compiti.
 
-Ha chiesto di riportare nella tesi tutti e tre gli esperimenti, con una tabella di confronto delle strategie. Risultati (Random Forest, 3 classi, 5 semi; «mentale» = stress mentale riconosciuto senza movimento):
+Si riportano tutti e tre gli esperimenti, con una tabella di confronto delle strategie. Risultati (Random Forest, 3 classi, 5 semi; «mentale» = stress mentale riconosciuto senza movimento):
 
 | finestre di riposo | righe | classe più numerosa | con movimento (autori) | senza movimento (corporei nuovi) | mentale |
 |---|---|---|---|---|---|
@@ -148,11 +148,11 @@ Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,
 
 Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Numeri del notebook 04, Parte 9 (Fasi 23–28; notebook 03, Parte 7 per le feature degli autori e i sei classificatori). Con l'impostazione scelta, senza movimento: 0,61 → 0,68 → 0,70 (cognitivo contro fisico 0,63 → 0,73); con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento).
 
-**47. Ablation per sensore, con il controllo del sensore mescolato** (6–7 dicembre; indicazione della prof del 30 novembre). Con l'impostazione scelta (decisione 46) si toglie un sensore alla volta, come se il braccialetto non lo avesse: accelerometro, battito, sudore, temperatura. Random Forest, media su 5 semi. Le colonne dello stesso sensore escono insieme:
+**47. Ablation per sensore, con il controllo del sensore mescolato** (6–7 dicembre; indicazione della relatrice). Con l'impostazione scelta (decisione 46) si toglie un sensore alla volta, come se il braccialetto non lo avesse: accelerometro, battito, sudore, temperatura. Random Forest, media su 5 semi. Le colonne dello stesso sensore escono insieme:
 - feature degli autori (notebook 03, Parte 8, Fasi 32–35): accelerometro = le 9 colonne `acc*`; battito = `bpm`; sudore = `stress_skin`; temperatura = `temp_sk1`;
 - feature nuove (notebook 04, Parte 10, Fasi 30–33): «tutte» = segnali corporei nuovi + magnitudine (decisione 34); accelerometro = magnitudine; sudore = `stress_skin` + le 4 feature da `bioz` (stessi elettrodi); temperatura = le 4 feature della pelle e del flusso di calore.
 
-Oltre alle prove chieste dalla prof («tutte» meno un sensore) c'è un secondo blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei: con il movimento presente un sensore potrebbe sembrare inutile solo perché il movimento lo sostituisce. È un'aggiunta nostra.
+Oltre alle prove chieste dalla relatrice («tutte» meno un sensore) c'è un secondo blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei: con il movimento presente un sensore potrebbe sembrare inutile solo perché il movimento lo sostituisce. È un'aggiunta nostra.
 
 **Controllo del sensore mescolato.** Togliere un sensore cambia anche il numero di colonne. Con le feature degli autori, senza movimento, ne restano due, e con così poche colonne Random Forest peggiora per conto suo. Per questo ogni prova è ripetuta con i valori del sensore **mescolati a caso dentro ogni persona**: le colonne restano, l'informazione sparisce (come nella permutation importance, decisione 28). Il calo vero è quello con il sensore mescolato.
 
@@ -178,7 +178,7 @@ Lettura:
 
 Il paper non ha un'ablation per sensore (solo «segnali corporei» e «movimento»): è un contributo nostro. Confronto con la Tabella 2 (Random Forest): tutte le feature degli autori 0,77 nel paper, 0,79 noi; soli segnali corporei 0,66 nel paper, 0,61 noi con le feature degli autori e 0,70 con quelle nuove. Le impostazioni sono diverse (normalizzazione, fasi incluse), quindi il confronto è indicativo.
 
-**48. CNN, prima versione: senza pause** (7 dicembre; scelta di Matteo). La piccola CNN (indicazione della prof del 30 novembre) è provata prima nell'impostazione più semplice: 4 fasi principali, ultimi 5 minuti del riposo iniziale come classe «riposo», **senza pause**, normalizzazione sulla baseline (decisione 44) applicata ai segnali grezzi. Cambia in parte la decisione 46, che metteva le pause anche per la CNN. Motivi: per una cosa nuova (PyTorch, validation per persone, early stopping) si cambia una cosa alla volta; le pause sono il caso più difficile e un risultato basso non direbbe se il problema è la rete o i dati; il confronto con Random Forest in questa impostazione c'è già. La versione con la seconda metà delle pause viene dopo, se questa funziona.
+**48. CNN, prima versione: senza pause** (7 dicembre). La piccola CNN (indicazione della relatrice) è provata prima nell'impostazione più semplice: 4 fasi principali, ultimi 5 minuti del riposo iniziale come classe «riposo», **senza pause**, normalizzazione sulla baseline (decisione 44) applicata ai segnali grezzi. Cambia in parte la decisione 46, che metteva le pause anche per la CNN. Motivi: per una cosa nuova (PyTorch, validation per persone, early stopping) si cambia una cosa alla volta; le pause sono il caso più difficile e un risultato basso non direbbe se il problema è la rete o i dati; il confronto con Random Forest in questa impostazione c'è già. La versione con la seconda metà delle pause viene dopo, se questa funziona.
 
 Prima versione (7 dicembre; sostituita dalla seconda, decisione 49):
 - canali: sudore (`bioz`, in logaritmo), temperatura della pelle, PPG verde, magnitudine (solo nella versione con movimento); tutti a 32 Hz, finestre da 30 s (960 punti); finestre con più del 20% di valori mancanti in un canale scartate → 964 finestre (Random Forest: 957 righe);
@@ -195,7 +195,7 @@ Risultati (accuracy, media su 3 semi):
 
 Con il movimento la CNN riconosce molto bene lo sforzo fisico (0,93) e pareggia Random Forest sui segnali grezzi. Senza movimento resta sotto anche al controllo con media e deviazione standard: l'informazione c'è, ma la rete non la trova. Le curve di loss mostrano overfitting precoce: senza movimento l'epoca migliore è in media la 9ª, poi la loss di validation risale mentre quella di addestramento continua a scendere. Con meno di 1.000 finestre le feature fatte a mano battono la rete; manca anche il battito del braccialetto, e il PPG grezzo è coperto dal movimento. Nessuna altra configurazione provata (decisione 32).
 
-**49. CNN, seconda versione: finestre da 10 s e struttura del collega** (8 dicembre; scelta di Matteo). La prima versione (decisione 48) aveva poche finestre (964) e senza movimento imparava a memoria le persone di addestramento. Confrontando con la CNN del collega (`pipeline.ipynb`, commit del 1° dicembre) e provando la sua rete sui nostri dati (senza movimento 0,56 contro 0,46, con movimento 0,84 contro 0,83, un seme), si è deciso di prendere da lui **finestre e struttura della rete**, tenendo le nostre scelte di metodo.
+**49. CNN, seconda versione: finestre da 10 s e struttura del collega** (8 dicembre). La prima versione (decisione 48) aveva poche finestre (964) e senza movimento imparava a memoria le persone di addestramento. Confrontando con la CNN del collega (`pipeline.ipynb`, commit del 1° dicembre) e provando la sua rete sui nostri dati (senza movimento 0,56 contro 0,46, con movimento 0,84 contro 0,83, un seme), si è deciso di prendere da lui **finestre e struttura della rete**, tenendo le nostre scelte di metodo.
 
 Dal collega:
 - finestre da **10 s** a **25 Hz** (250 punti), una dopo l'altra dentro le fasi: 2.890 finestre dopo il riferimento (tre volte la prima versione);
@@ -216,11 +216,11 @@ Risultati (accuracy, media su 3 semi; notebook `05_cnn.ipynb`, che ora contiene 
 | senza movimento | 0,46 | **0,59** (0,59–0,60) | 0,60 | 0,74 |
 | con movimento | 0,83 | **0,83** (0,82–0,84) | 0,82 | 0,88 |
 
-Senza movimento la rete migliora di 13 punti ed è stabile fra i semi; riconosce il riposo (0,86) ma lo stress mentale una volta su due (0,52). Pareggia Random Forest su media e deviazione standard dei segnali grezzi e resta sotto le feature fatte a mano. Curve di loss: senza movimento l'epoca migliore è in media la 3ª, poi la rete comincia a imparare a memoria. Con il movimento riconosce molto bene lo sforzo fisico (0,94). Il collega arriva a 0,90 con movimento per l'impostazione (postura, normalizzazione sulla sessione, riposo intero), non per la rete. Nella tesi va dichiarato che la struttura della rete viene dal lavoro del collega.
+Senza movimento la rete migliora di 13 punti ed è stabile fra i semi; riconosce il riposo (0,86) ma lo stress mentale una volta su due (0,52). Pareggia Random Forest su media e deviazione standard dei segnali grezzi e resta sotto le feature fatte a mano. Curve di loss: senza movimento l'epoca migliore è in media la 3ª, poi la rete comincia a imparare a memoria. Con il movimento riconosce molto bene lo sforzo fisico (0,94). Il collega arriva a 0,90 con movimento per l'impostazione (postura, normalizzazione sulla sessione, riposo intero), non per la rete. La struttura della rete viene dal lavoro di un collega sullo stesso dataset.
 
 **Confronto alla pari** (8 dicembre, notebook 05 Fase 11). La CNN non ha il battito del braccialetto (`bpm`), che è un valore già calcolato. Togliendolo anche alle feature fatte a mano (stessa impostazione senza pause): senza movimento Random Forest 0,74 → 0,65, MLP 0,66 → 0,57, contro la CNN 0,59; con movimento Random Forest 0,88 → 0,81, MLP 0,84 → 0,76, CNN 0,83. A parità di informazione la CNN sta fra la MLP e Random Forest: gran parte della distanza veniva dal battito del braccialetto.
 
-**50. Curva di loss della MLP con validation per persone** (8 dicembre; indicazione della prof del 30 novembre). Notebook 04, Parte 11. La stessa MLP (64 e 32 neuroni) è addestrata un'epoca alla volta con `partial_fit`; in ogni giro del leave-one-subject-out 4 delle 20 persone di addestramento, scelte a caso, fanno da validation. Dopo ogni epoca si misura la `log_loss` su addestramento e validation; si tiene la rete dell'epoca con la validation migliore e ci si ferma dopo 20 epoche senza miglioramenti (massimo 300). È diverso da `early_stopping=True` (decisione 42), che teneva da parte il 10% delle righe a caso, quindi righe delle stesse persone. Impostazione scelta (baseline e seconda metà delle pause), 3 semi.
+**50. Curva di loss della MLP con validation per persone** (8 dicembre; indicazione della relatrice). Notebook 04, Parte 11. La stessa MLP (64 e 32 neuroni) è addestrata un'epoca alla volta con `partial_fit`; in ogni giro del leave-one-subject-out 4 delle 20 persone di addestramento, scelte a caso, fanno da validation. Dopo ogni epoca si misura la `log_loss` su addestramento e validation; si tiene la rete dell'epoca con la validation migliore e ci si ferma dopo 20 epoche senza miglioramenti (massimo 300). È diverso da `early_stopping=True` (decisione 42), che teneva da parte il 10% delle righe a caso, quindi righe delle stesse persone. Impostazione scelta (baseline e seconda metà delle pause), 3 semi.
 
 Risultati (accuracy): senza movimento 0,68 (senza early stopping 0,64; Random Forest 0,70); con la magnitudine 0,77 (0,75; Random Forest 0,80). Epoca migliore in media la 19ª senza movimento e la 22ª con la magnitudine: poi la loss di validation risale mentre quella di addestramento continua a scendere. La MLP migliora un po', ma resta sotto Random Forest.
 
@@ -236,7 +236,7 @@ Da dicembre l'accuracy era calcolata su tutte le finestre (righe giuste ÷ righe
 | + sudore grezzo | 0,70 | 0,70 | 0,07 | 0,69 |
 | segnali corporei nuovi + magnitudine | 0,80 | 0,81 | 0,08 | 0,80 |
 
-Le misure dicono la stessa cosa (differenze di un punto). Nella tesi: accuracy su tutte le finestre come numero principale, media per persona ± std e F1 macro nella tabella dei risultati.
+Le misure dicono la stessa cosa (differenze di un punto). Numero principale: accuracy su tutte le finestre; media per persona ± std e F1 macro nella tabella dei risultati.
 
 **Test di Wilcoxon** sulle accuracy delle 21 persone (`scipy.stats.wilcoxon`): dice se un miglioramento si ripete sulle persone o può venire dal caso.
 
@@ -252,18 +252,9 @@ Lettura: le feature nuove nel loro insieme migliorano davvero; temperatura e sud
 
 **52. Il binario resta con il metodo degli autori** (8 dicembre). Il notebook 02 (binario, chiuso il 6 novembre) usa la normalizzazione su tutta la sessione e non ha le correzioni venute dopo (`ddca342b`, `a5e823ad`, pulsanti doppi): è la replica del paper, non va rifatto. Lo dichiarano una nota nel notebook 02 e il README. Il notebook 01 e il 02 sono stati rieseguiti, così nella repo hanno gli output; nel notebook 02 «fisiologia» è diventato «segnali corporei» (decisione 45), e la figura `importanza_feature_rf.png` è stata rifatta con la nuova legenda.
 
-## Chiusura della repo (18 dicembre)
+## Chiusura (18 dicembre)
 
-**53. Repo pubblica, codice con licenza MIT, guide fuori dalla repo** (18 dicembre). Il progetto è concluso. La repo resta pubblica; il codice ha licenza MIT, il dataset resta fuori con la sua licenza (CC BY-NC 4.0). Le guide PDF dei notebook e la preparazione delle call (`docs/guide/`) sono materiale personale: tolte dalla repo e aggiunte al `.gitignore` (restano in `Desktop\TIROCINIO\07_guide_notebook`). Restano nella cronologia dei commit passati. Aggiunti `requirements.txt`, `CITATION.cff` e un'anteprima animata di 24 secondi in `media/`, con una storia sua (il battito che diventa la barra dell'accuracy e poi le 21 persone) (GIF in cima al README); tolte le cartelle vuote (`src/` e i `.gitkeep`). Nel README le sezioni «Conclusioni», «Limiti» e «Sviluppi futuri» prendono il posto di «Prossimi passi».
-
-## Da decidere
-
-- Fase di preparazione del discorso: conta come stress? (per ora esclusa)
-- Standardizzazione del sudore con la mediana invece della media (passo 4)
-- Passo 3 (confronto fisiologia / movimento): da chiedere alla prof prima di procedere
-- Compito senza corsa (riposo contro calcolo + discorso): da proporre alla prof come domanda
-- `ddca342b` e `a5e823ad`: tenerle o escluderle dalla valutazione (da chiedere alla prof)
-- Finestre da 60 s per le feature del battito
+**53. Chiusura della repo** (18 dicembre). Il progetto è concluso. Il codice ha licenza MIT; il dataset resta fuori, con la sua licenza (CC BY-NC 4.0). Aggiunti `requirements.txt`, `CITATION.cff` e un'anteprima animata in `media/`. Le note di lavoro personali (guide dei notebook, diario e piano di lavoro) non fanno parte della repo. Nel README «Conclusioni», «Limiti» e «Sviluppi futuri» chiudono il lavoro.
 
 ## Note di metodo
 

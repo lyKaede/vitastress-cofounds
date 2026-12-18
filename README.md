@@ -6,7 +6,7 @@ Tirocinio · Interfacce uomo-macchina · Università degli Studi dell'Insubria �
 
 **Stato: progetto concluso (18 dicembre 2026).** Il lavoro sperimentale è chiuso e tutti i notebook sono eseguiti, con gli output.
 
-Il percorso in breve: a novembre la replica del paper e le feature nuove (passi 1–5); a dicembre le indicazioni della call del 30 novembre (normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi, shortcut learning), poi le misure complete e il test statistico persona per persona (passo 6).
+Il percorso in breve: prima la replica del paper e le feature nuove (passi 1–5), poi una valutazione più rigorosa (normalizzazione sulla baseline, pause come riposo) con ablation per sensore, curve di loss, CNN sui segnali grezzi, controllo delle scorciatoie, misure complete e test statistico persona per persona (passo 6).
 
 > **In breve**
 > - Il classificatore binario degli autori è **replicato**: Random Forest **0,93** contro l'**0,89** del paper. Anche il ternario (riposo / stress mentale / sforzo fisico) torna: **0,93**, sopra lo 0,77 del paper per via dei momenti inclusi nella tabella.
@@ -27,17 +27,6 @@ Partendo dal dataset VitaStress e dal lavoro dei suoi autori, il progetto:
 
 **Regola:** prima si rifà il risultato degli autori, poi si cambia una cosa alla volta.
 **Validazione, sempre la stessa:** **leave-one-subject-out**, cioè addestramento su 20 persone e prova sulla 21ª, a rotazione. Il modello viene sempre provato su una persona che non ha mai visto.
-
-| passo | cosa | stato |
-|---|---|---|
-| — | esplorazione del dataset e Figura 4 del paper | ✅ |
-| 1 | tabella dei dati come gli autori | ✅ |
-| 2 | classificatore binario (sei modelli) | ✅ |
-| 3 | classificatore ternario, ablation, prima MLP | ✅ |
-| 4 | feature dai segnali grezzi | ✅ (3 gruppi nel modello, PPG documentato) |
-| 5 | MLP con le nuove feature | ✅ |
-| 6 | indicazioni della call del 30 novembre: baseline e pause, ablation per sensore, curve di loss, CNN, shortcut learning | ✅ |
-| 7 | conclusioni, limiti e sviluppi futuri | ✅ |
 
 ---
 
@@ -99,7 +88,7 @@ Sei classificatori, gli stessi del paper, con parametri standard. Validazione le
 
 ![Accuracy noi contro paper](figures/accuracy_noi_vs_paper.png)
 
-> **Nota (dicembre).** Il binario è rimasto come replica del paper, con il metodo degli autori: **normalizzazione su tutta la sessione** (il data leakage tolto a dicembre nel ternario, passo 6) e **senza le correzioni** venute dopo (`ddca342b` non corretta, riposo di `a5e823ad` escluso, pulsanti doppi non gestiti). Per questo qui le due persone difficili risultano a 0,62–0,63. È chiuso dalla call del 6 novembre e non è stato rifatto (decisione 52).
+> **Nota.** Il binario è rimasto come replica del paper, con il metodo degli autori: **normalizzazione su tutta la sessione** (il data leakage tolto a dicembre nel ternario, passo 6) e **senza le correzioni** venute dopo (`ddca342b` non corretta, riposo di `a5e823ad` escluso, pulsanti doppi non gestiti). Per questo qui le due persone difficili risultano a 0,62–0,63. Non è stato rifatto (decisione 52).
 
 La replica riesce: siamo tra 0 e 7 punti sopra il paper, con deviazioni standard simili. La differenza può dipendere dalla pulizia
 dei dati e dagli iperparametri, che il paper non dichiara del tutto. La **F1 macro** (media della F1 delle due classi) conferma
@@ -185,7 +174,7 @@ per riposo. Su questa persona rispondere sempre «stress» darebbe 1,00, quindi 
 
 ## Passo 3 — Il classificatore ternario
 
-Dopo la call del 6 novembre il binario è chiuso e il lavoro continua sul **ternario**, come nel paper:
+Il lavoro continua sul **ternario**, come nel paper:
 **riposo** (0), **stress cognitivo e sociale** (1: calcolo + discorso), **stress fisico** (2: corsa).
 Stessa tabella e stessa validazione del passo 2, con tre correzioni:
 
@@ -295,8 +284,8 @@ Il paper non dice quali momenti dell'esperimento usa. Noi usiamo solo le 4 fasi 
   ancora alto, proprio come durante il calcolo. Il modello impara che «seduti con il battito alto» può essere riposo, e sbaglia il calcolo.
 - È una pista forte, non una prova: il paper non lo scrive. Restiamo sulle 4 fasi principali, i momenti in cui sappiamo con certezza cosa sta facendo la persona.
 
-**Domanda per i prossimi passi:** con segnali corporei più specifici (variabilità del battito, reazioni di sudore dai segnali grezzi),
-il braccialetto riesce a distinguere lo stress psicologico **senza il movimento**? Ogni esperimento si fa con e senza accelerometro.
+Da qui la domanda del resto del lavoro: con segnali corporei più specifici (variabilità del battito, reazioni di sudore dai segnali grezzi),
+il braccialetto riesce a distinguere lo stress psicologico **senza il movimento**? Da qui in poi ogni prova si fa con e senza accelerometro.
 
 ---
 
@@ -367,9 +356,9 @@ La stessa MLP del passo 3 (64 e 32 neuroni, senza early stopping), accanto a Ran
 
 ---
 
-## Passo 6 — Indicazioni della call del 30 novembre
+## Passo 6 — Una valutazione più rigorosa
 
-Indicazioni della call del 30 novembre:
+Due cambiamenti rispetto a novembre:
 - ogni persona è normalizzata sul suo **riposo iniziale**, non più su tutta la sessione;
 - il classificatore resta sempre a tre classi.
 
@@ -406,7 +395,7 @@ Con l'impostazione scelta (baseline + seconda metà delle pause, 1.270 righe, no
 
 ### Ablation per sensore
 
-Indicazione della call del 30 novembre: togliere un **sensore** alla volta, come se il braccialetto non lo avesse. Le colonne dello stesso sensore escono insieme (per esempio il sudore: `stress_skin` e le quattro feature da `bioz`, che vengono dagli stessi elettrodi). Oltre a «tutte meno un sensore» c'è un blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei. Togliere un sensore cambia anche il numero di colonne, e con poche colonne Random Forest peggiora da solo: per questo ogni prova è ripetuta anche con il sensore **mescolato** a caso dentro ogni persona, così le colonne restano e l'informazione sparisce (decisione 47).
+Si toglie un **sensore** alla volta, come se il braccialetto non lo avesse. Le colonne dello stesso sensore escono insieme (per esempio il sudore: `stress_skin` e le quattro feature da `bioz`, che vengono dagli stessi elettrodi). Oltre a «tutte meno un sensore» c'è un blocco **senza accelerometro**, in cui si toglie uno dei segnali corporei. Togliere un sensore cambia anche il numero di colonne, e con poche colonne Random Forest peggiora da solo: per questo ogni prova è ripetuta anche con il sensore **mescolato** a caso dentro ogni persona, così le colonne restano e l'informazione sparisce (decisione 47).
 
 Random Forest, impostazione scelta, media su 5 semi. Accuracy con il sensore tolto / mescolato:
 
@@ -538,10 +527,8 @@ notebooks/
   05_cnn.ipynb                       CNN sui segnali grezzi (PyTorch, finestre da 10 s), con e senza
                                      movimento, curve di loss
 docs/
-  piano.md                           piano di lavoro
   feature_autori.md                  feature usate dagli autori
   decisions.md                       decisioni prese e motivi
-  logbook.md                         diario di lavoro
   shortcut_learning.md               scorciatoie, controlli e risultati
 figures/                             grafici prodotti dai notebook
 media/                               anteprima animata del progetto (GIF e MP4, 24 s)

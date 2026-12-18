@@ -28,7 +28,3 @@ Questi non sono shortcut learning, ma errori di valutazione che fanno sembrare i
 | **Numero di colonne nell'ablation** | Togliendo un sensore restano meno colonne, e con poche colonne Random Forest peggiora da solo | Sensore mescolato invece che tolto | `temp_sk1` senza movimento: tolta 0,55, mescolata 0,58 (partenza 0,61) | decisione 47 |
 | **Rete che impara a memoria** | Una rete con pochi esempi impara le persone di addestramento | Validation per persone, early stopping, curve di loss | CNN: epoca migliore in media la 3ª senza movimento | decisioni 49, 50 |
 | **Fasi incluse nella tabella** | Il paper non dice quali momenti usa | Prove con e senza fasi intermedie | Con pause, recupero e preparazione: 0,93 → 0,81 (paper 0,77) | decisione 33; notebook 03 Parte 6 |
-
-## Frase per la tesi
-
-«Il braccialetto riconosce bene il riposo e lo sforzo fisico, ma una parte del risultato viene da scorciatoie: il movimento, la postura, il momento dell'esperimento. Togliendole una alla volta, lo stress mentale senza movimento viene riconosciuto circa una volta su due; i segnali che aiutano davvero a separarlo dallo sforzo fisico sono il battito, le reazioni del sudore e la temperatura della pelle.»
