@@ -2,7 +2,11 @@
 
 Tirocinio · Interfacce uomo-macchina · Università degli Studi dell'Insubria · 2026
 
-**Stato (8 dicembre):** lavoro sperimentale chiuso; ora la tesi. Passi 1–5 fatti a novembre; a dicembre le indicazioni della call del 30 novembre: normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi e tabella dello shortcut learning; infine misure complete (F1 macro, media per persona) e test statistico persona per persona. Tutti i notebook sono eseguiti, con gli output.
+![Anteprima: stress o movimento?](media/anteprima.gif)
+
+**Stato: progetto concluso (18 dicembre 2026).** Il lavoro sperimentale è chiuso e tutti i notebook sono eseguiti, con gli output.
+
+Il percorso in breve: a novembre la replica del paper e le feature nuove (passi 1–5); a dicembre le indicazioni della call del 30 novembre (normalizzazione sulla baseline, pause come riposo, ablation per sensore, curve di loss, CNN sui segnali grezzi, shortcut learning), poi le misure complete e il test statistico persona per persona (passo 6).
 
 > **In breve**
 > - Il classificatore binario degli autori è **replicato**: Random Forest **0,93** contro l'**0,89** del paper. Anche il ternario (riposo / stress mentale / sforzo fisico) torna: **0,93**, sopra lo 0,77 del paper per via dei momenti inclusi nella tabella.
@@ -33,7 +37,7 @@ Partendo dal dataset VitaStress e dal lavoro dei suoi autori, il progetto:
 | 4 | feature dai segnali grezzi | ✅ (3 gruppi nel modello, PPG documentato) |
 | 5 | MLP con le nuove feature | ✅ |
 | 6 | indicazioni della call del 30 novembre: baseline e pause, ablation per sensore, curve di loss, CNN, shortcut learning | ✅ |
-| 7 | conclusioni e tesi | in corso |
+| 7 | conclusioni, limiti e sviluppi futuri | ✅ |
 
 ---
 
@@ -484,13 +488,34 @@ Il **test di Wilcoxon** confronta due prove persona per persona e dice se il mig
 
 Una **scorciatoia** è un indizio facile che nei dati va insieme all'etichetta, ma che non è lo stress: per esempio il movimento, la postura del polso, il riposo che è sempre all'inizio dell'esperimento, il sudore che resta alto dopo la corsa, il battito che dal polso si vede solo da fermi. La tabella completa, con il controllo fatto per ogni scorciatoia e il risultato, è in [`docs/shortcut_learning.md`](docs/shortcut_learning.md).
 
-## Prossimi passi
+## Conclusioni
 
-- la tesi (struttura in revisione con la relatrice);
-- aggiornamento per la prof;
-- CNN con la seconda metà delle pause, solo se avanza tempo.
+- Con il movimento il braccialetto distingue bene riposo, stress mentale e sforzo fisico (Random Forest 0,79 con la valutazione onesta, 0,80 con la magnitudine). Ma 18 punti vengono dal movimento: senza accelerometro si scende a 0,61.
+- Senza movimento il problema è lo **stress mentale**, riconosciuto circa una volta su due: battito e sudore salgono sia nel calcolo sia nella corsa.
+- Le **feature dai segnali grezzi** (temperatura vera della pelle e reazioni del sudore) portano i soli segnali corporei da 0,61 a 0,70 e funzionano su quasi tutte le persone (17 su 21, p = 0,003).
+- Parte dei risultati alti di novembre veniva da **scorciatoie**: la normalizzazione su tutta la sessione (data leakage, −7 punti) e il riposo sempre all'inizio dell'esperimento (−7 punti).
+- **MLP e CNN** non battono Random Forest: con le stesse informazioni conta cosa si misura, non il modello.
 
-Lavoro sperimentale chiuso l'8 dicembre 2026 (scadenza: 19 dicembre).
+## Limiti
+
+- 21 persone, un solo dispositivo, in laboratorio: i numeri non dicono come andrebbe nella vita di tutti i giorni.
+- L'ordine delle fasi è sempre lo stesso e il riposo vero è solo all'inizio: la seconda metà delle pause attenua la scorciatoia, non la toglie.
+- Dal polso il battito si vede bene quasi solo da fermi: la variabilità del battito è misurata ma resta fuori dal modello.
+- Nessuna ricerca degli iperparametri: i modelli usano parametri standard, uguali per tutte le prove.
+- Il binario resta la replica del paper, con il metodo degli autori (decisione 52).
+
+## Sviluppi futuri
+
+Ognuno nasce da un limite trovato nel lavoro.
+
+1. **Più persone e ordine delle fasi casuale**, riposo compreso.
+2. **Compiti mentali senza movimento**, per esempio un calcolo fatto da seduti e senza scrivere.
+3. **Le risposte ai questionari come etichetta**, per riconoscere lo stress percepito invece della fase.
+4. **Un battito affidabile anche in movimento** (fascia toracica o ECG come riferimento, oppure un PPG ripulito con l'accelerometro), per usare la variabilità del battito.
+5. **Calibrazione per persona** con pochi minuti etichettati della persona nuova.
+6. **CNN con la seconda metà delle pause** e una **versione ibrida** (segnali grezzi + battito del braccialetto).
+7. **Ricerca degli iperparametri** con validazione annidata.
+8. **Un altro dataset** (per esempio WESAD, con un sensore al polso) e prove **fuori dal laboratorio**.
 
 ---
 
@@ -518,17 +543,31 @@ docs/
   decisions.md                       decisioni prese e motivi
   logbook.md                         diario di lavoro
   shortcut_learning.md               scorciatoie, controlli e risultati
-  guide/                             spiegazione passo per passo di ogni notebook
-                                     e aggiornamento per la prof
-figures/                             grafici prodotti
+figures/                             grafici prodotti dai notebook
+media/                               anteprima animata del progetto (GIF e MP4, 24 s)
+requirements.txt                     librerie usate
+LICENSE                              licenza del codice (MIT)
+CITATION.cff                         come citare il lavoro
 ```
 
 ## Come eseguire
 
-I notebook sono pensati per Google Colab: **Runtime → Esegui tutte**.
+I notebook sono pensati per Google Colab (Python 3.13): **Runtime → Esegui tutte**. Ogni notebook scarica da solo il dataset con `git clone` e non dipende dagli altri.
+
+In locale: `pip install -r requirements.txt`, poi Jupyter. Tempi indicativi su Colab: il notebook 04 circa 50 minuti (le prove ripetute su 5 semi e la MLP addestrata un'epoca alla volta); la CNN (05) conviene eseguirla con una GPU.
+
+I modelli usano semi fissi (`random_state`): rieseguendo si ottengono gli stessi numeri, a parte piccole differenze nella CNN se gira su GPU.
 
 ## Riferimenti
 
 - Schreiber P., Burbach S., Cinar B., Mackert L., Maleshkova M. *VitaStress: A Multimodal Dataset for Stress Detection.* ICMI 2025.
 - Schreiber P., Cinar B., Mackert L., Maleshkova M. *Stress Detection from Multimodal Wearable Sensor Data.* arXiv:2508.10468, 2025.
 - Geirhos R., Jacobsen J.-H., Michaelis C., Zemel R., Brendel W., Bethge M., Wichmann F. A. *Shortcut learning in deep neural networks.* Nature Machine Intelligence 2, 665–673, 2020.
+
+## Licenza
+
+Il codice è distribuito con licenza **MIT** (vedi [`LICENSE`](LICENSE)). Il dataset VitaStress **non è incluso** e ha la sua licenza, CC BY-NC 4.0: le figure sono ottenute da quei dati.
+
+## Come citare
+
+Le informazioni per citare questo lavoro sono in [`CITATION.cff`](CITATION.cff). Per i dati e il benchmark, citare il paper di VitaStress.

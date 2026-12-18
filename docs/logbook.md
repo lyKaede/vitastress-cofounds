@@ -455,3 +455,21 @@ Una voce per sessione: cosa ho fatto, cosa ho scoperto, prossimo passo.
 
 **Prossimo passo**
 - Tesi: approvare la bozza della struttura, poi le figure mancanti e la scrittura
+
+---
+
+## 18 dicembre — Chiusura della repo
+
+**Fatto**
+- README finale: stato «progetto concluso», anteprima animata in cima, sezioni «Conclusioni», «Limiti» e «Sviluppi futuri», come eseguire, licenza e citazione
+- `LICENSE` (MIT), `requirements.txt`, `CITATION.cff`, `.gitignore` con `docs/guide/`
+- Guide PDF tolte dalla repo (materiale personale, decisione 53)
+- Video del progetto (95 s, grafici sui dati veri) e anteprima animata da 24 s in `media/`
+
+**Controllato**
+- Ricostruita la tabella dell'impostazione scelta dal codice del notebook 04: 1.270 righe (523 riposo, 405 stress mentale, 342 sforzo fisico); accuracy 0,79 / 0,61 / 0,70 e test di Wilcoxon (17 su 21, p = 0,003) uguali a quelli del notebook
+- Il riposo dell'impostazione scelta conta 523 finestre, non 518: corretta la decisione 46 (nel notebook 03, con le feature degli autori, sono 526 su 1.273)
+
+**Prossimo passo**
+- La tesi, in una nuova chat
+

@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "Se usi questo lavoro, citalo così."
+title: "Riconoscimento dello stress da segnali wearable: stress o movimento?"
+authors:
+  - family-names: Corda
+    given-names: Matteo
+type: software
+license: MIT
+date-released: 2026-12-18
+repository-code: "https://github.com/lyKaede/vitastress-cofounds"
+keywords:
+  - stress detection
+  - wearable
+  - VitaStress
+  - shortcut learning
+  - leave-one-subject-out
+references:
+  - type: conference-paper
+    title: "VitaStress: A Multimodal Dataset for Stress Detection"
+    authors:
+      - family-names: Schreiber
+        given-names: P.
+      - family-names: Burbach
+        given-names: S.
+      - family-names: Cinar
+        given-names: B.
+      - family-names: Mackert
+        given-names: L.
+      - family-names: Maleshkova
+        given-names: M.
+    conference:
+      name: "ICMI 2025"
+    year: 2025

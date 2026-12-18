@@ -1,5 +1,7 @@
 # Piano di lavoro
 
+**Progetto concluso il 18 dicembre 2026.** Le sezioni «Prossima call» e «Da confermare con la prof» più sotto sono rimaste come storia del lavoro.
+
 **Regola:** prima si rifà il risultato degli autori, poi si cambia una cosa alla volta.
 **Validazione, sempre la stessa:** addestro su 20 persone, provo sulla 21ª, a rotazione (leave-one-subject-out).
 **Scrittura:** una o due pagine di relazione alla fine di ogni passo.
@@ -12,7 +14,7 @@
 - Feature usate dagli autori → `docs/feature_autori.md`
 - Passi 1–2 (notebook 02, guida PDF dei passi 1-2)
 - Analisi delle due persone su cui il modello sbaglia (notebook 02, Parte 4)
-- Aggiornamento e domande per la prof → `docs/guide/03_preparazione_call.pdf`
+- Aggiornamento e domande per la prof (preparazione della call del 6 novembre)
 - Call del 6 novembre: binario chiuso, si passa al ternario
 - Ternario, ablation e MLP (notebook 03)
 - Feature nuove dai segnali grezzi e MLP sulle feature nuove (notebook 04)
@@ -85,7 +87,7 @@ Stessi blocchi da 30 s del notebook 03.
 
 6. ✅ **Misure complete e test statistico** (aggiunta nostra, 8 dicembre): accuracy su finestre e per persona, F1 macro, test di Wilcoxon (notebook 04 Parte 12; decisione 51). Notebook 01 e 02 rieseguiti; il binario resta con il metodo degli autori (decisione 52). **Lavoro sperimentale chiuso.**
 
-## Passo 7 — Conclusioni e tesi
+## Passo 7 — Conclusioni e tesi ✅ (repo chiusa il 18 dicembre; la tesi va avanti a parte)
 - Tabella finale; discussione: quale modello, quali feature, stress o movimento?
 - Binario come replica riuscita, ternario come lavoro principale.
 - Fine del lavoro sperimentale il 19 dicembre, poi la tesi. Sessioni di laurea: 16 febbraio e 23 marzo.

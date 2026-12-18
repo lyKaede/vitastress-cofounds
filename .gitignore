@@ -2,6 +2,9 @@
 VitaStress/
 data/
 
+# materiale personale del tirocinio (guide dei notebook, preparazione delle call)
+docs/guide/
+
 # file temporanei di python e jupyter
 __pycache__/
 .ipynb_checkpoints/

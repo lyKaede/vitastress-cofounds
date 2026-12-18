@@ -144,7 +144,7 @@ Con la normalizzazione sulla sessione le stesse tre righe danno 0,93 / 0,84 / 0,
 **Scelta: seconda metà delle pause** come impostazione principale per ablation, MLP e CNN. Motivi:
 1. il riposo non è più solo all'inizio della sessione, quindi toglie la scorciatoia «riposo = primi minuti, braccialetto che si scalda» (shortcut learning);
 2. scarta i minuti subito dopo il compito, in cui il corpo è ancora attivato e l'etichetta «riposo» è dubbia (stress mentale 41% → 50%);
-3. più esempi di riposo (518 invece di 210) e classi bilanciate (classe più numerosa 0,41).
+3. più esempi di riposo (523 invece di 210 nel notebook 04, 526 nel notebook 03; prima qui era scritto 518 per errore) e classi bilanciate (classe più numerosa 0,41).
 
 Prezzo: numeri più bassi della versione senza pause, che resta come riferimento «facile». Numeri del notebook 04, Parte 9 (Fasi 23–28; notebook 03, Parte 7 per le feature degli autori e i sei classificatori). Con l'impostazione scelta, senza movimento: 0,61 → 0,68 → 0,70 (cognitivo contro fisico 0,63 → 0,73); con la magnitudine 0,80; MLP sotto Random Forest (0,64 senza movimento).
 
@@ -251,6 +251,10 @@ Le misure dicono la stessa cosa (differenze di un punto). Nella tesi: accuracy s
 Lettura: le feature nuove nel loro insieme migliorano davvero; temperatura e sudore presi uno alla volta no (con 21 persone servono differenze più grandi). Random Forest e MLP si equivalgono. Con le feature nuove la deviazione standard fra le persone si dimezza (0,14 → 0,07).
 
 **52. Il binario resta con il metodo degli autori** (8 dicembre). Il notebook 02 (binario, chiuso il 6 novembre) usa la normalizzazione su tutta la sessione e non ha le correzioni venute dopo (`ddca342b`, `a5e823ad`, pulsanti doppi): è la replica del paper, non va rifatto. Lo dichiarano una nota nel notebook 02 e il README. Il notebook 01 e il 02 sono stati rieseguiti, così nella repo hanno gli output; nel notebook 02 «fisiologia» è diventato «segnali corporei» (decisione 45), e la figura `importanza_feature_rf.png` è stata rifatta con la nuova legenda.
+
+## Chiusura della repo (18 dicembre)
+
+**53. Repo pubblica, codice con licenza MIT, guide fuori dalla repo** (18 dicembre). Il progetto è concluso. La repo resta pubblica; il codice ha licenza MIT, il dataset resta fuori con la sua licenza (CC BY-NC 4.0). Le guide PDF dei notebook e la preparazione delle call (`docs/guide/`) sono materiale personale: tolte dalla repo e aggiunte al `.gitignore` (restano in `Desktop\TIROCINIO\07_guide_notebook`). Restano nella cronologia dei commit passati. Aggiunti `requirements.txt`, `CITATION.cff` e un'anteprima animata di 24 secondi in `media/`, con una storia sua (il battito che diventa la barra dell'accuracy e poi le 21 persone) (GIF in cima al README); tolte le cartelle vuote (`src/` e i `.gitkeep`). Nel README le sezioni «Conclusioni», «Limiti» e «Sviluppi futuri» prendono il posto di «Prossimi passi».
 
 ## Da decidere
 

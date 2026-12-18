@@ -1,0 +1,10 @@
+# Librerie usate dai notebook (Google Colab, Python 3.13, dicembre 2026).
+# Su Colab sono già installate: questo file serve solo per eseguire i notebook in locale.
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+scikit-learn
+xgboost
+torch
